@@ -44,20 +44,20 @@ body { overflow-x: hidden; line-height: 1.55; }
   color: #fff; padding: 6px 10px; font-size: 18px; cursor: pointer;
 }
 
-/* Page Transition Overlay (Logo grows from click to center, then zooms & fades) */
+/* Page Transition Overlay (100% opaque dark with subtle radial light, zoom & fade) */
 .page-transition {
   position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle at center, rgba(255,255,255,0.12) 0%, #050505 68%);
-  transition: opacity 0.25s ease;
+  background: radial-gradient(circle at center, #1c1c22 0%, #050505 62%);
+  transition: opacity 0.22s ease;
 }
 .page-transition.active { opacity: 1; pointer-events: all; }
 .pt-logo {
-  position: fixed; width: 120px; height: 120px; object-fit: contain;
+  position: fixed; width: 128px; height: 128px; object-fit: contain;
   transform: translate(-50%, -50%) scale(0.25); opacity: 0;
-  transition: left 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-              top 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.25s ease;
+  transition: left 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+              top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.22s ease;
   will-change: transform, opacity, left, top;
 }
 .page-transition.active .pt-logo {
@@ -65,11 +65,11 @@ body { overflow-x: hidden; line-height: 1.55; }
   transform: translate(-50%, -50%) scale(1.15); opacity: 1;
 }
 .page-transition.zoom-out {
-  opacity: 0; transition: opacity 0.28s ease;
+  opacity: 0; transition: opacity 0.32s ease;
 }
 .page-transition.zoom-out .pt-logo {
-  transform: translate(-50%, -50%) scale(4.5); opacity: 0;
-  transition: transform 0.28s cubic-bezier(0.7, 0, 0.84, 0), opacity 0.24s ease;
+  transform: translate(-50%, -50%) scale(5.5); opacity: 0;
+  transition: transform 0.32s cubic-bezier(0.7, 0, 0.84, 0), opacity 0.28s ease;
 }
 
 /* Marquee */
@@ -241,37 +241,48 @@ body { overflow-x: hidden; line-height: 1.55; }
 .player-name { font-size: 20px; font-weight: 700; margin-top: 4px; display: block; }
 .player-extra { font-size: 12px; color: #71717a; margin-top: 8px; }
 
-/* Interactive Tactical Pitch ("Monte seu Alvinegro") */
+/* Interactive Tactical Pitch ("Monte seu Alvinegro" — Selemengo style, no overlap) */
 .lineup-builder {
-  display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: start;
+  display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: start;
 }
 .pitch {
-  position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 620px;
-  background: repeating-linear-gradient(0deg, #0d120e 0px, #0d120e 48px, #111812 48px, #111812 96px);
-  border: 2px solid rgba(255,255,255,0.35); overflow: hidden;
+  position: relative; width: 100%; aspect-ratio: 4 / 5; min-height: 620px;
+  background: radial-gradient(circle at 50% 45%, #16181d 0%, #070709 85%);
+  border: 2px solid rgba(255,255,255,0.32); overflow: hidden;
 }
-.pitch-lines { position: absolute; inset: 16px; border: 1px solid rgba(255,255,255,0.28); pointer-events: none; }
-.pitch-mid { position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(255,255,255,0.28); }
+.pitch-lines { position: absolute; inset: 18px; border: 1.5px solid rgba(255,255,255,0.28); pointer-events: none; }
+.pitch-mid { position: absolute; top: 50%; left: 0; right: 0; height: 1.5px; background: rgba(255,255,255,0.28); }
 .pitch-circle {
-  position: absolute; top: 50%; left: 50%; width: 110px; height: 110px;
-  border: 1px solid rgba(255,255,255,0.28); border-radius: 50%; transform: translate(-50%, -50%);
+  position: absolute; top: 50%; left: 50%; width: 112px; height: 112px;
+  border: 1.5px solid rgba(255,255,255,0.28); border-radius: 50%; transform: translate(-50%, -50%);
+}
+.pitch-box-top {
+  position: absolute; top: 0; left: 26%; right: 26%; height: 13%;
+  border: 1.5px solid rgba(255,255,255,0.24); border-top: none;
+}
+.pitch-box-bot {
+  position: absolute; bottom: 0; left: 26%; right: 26%; height: 13%;
+  border: 1.5px solid rgba(255,255,255,0.24); border-bottom: none;
 }
 .pitch-slot {
   position: absolute; transform: translate(-50%, -50%);
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
-  background: none; border: none; color: #fff; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center;
+  background: none; border: none; color: #fff; cursor: pointer; z-index: 2;
 }
-.slot-circle {
-  width: 48px; height: 48px; border-radius: 50%;
-  background: #060606; border: 2px solid #fff;
-  display: flex; align-items: center; justify-content: center;
-  font-family: 'Anton', sans-serif; font-size: 18px; transition: transform 0.15s, background 0.15s;
+.slot-card {
+  width: 66px; height: 64px; background: #141418; border: 1.5px solid rgba(255,255,255,0.35);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  transition: transform 0.15s, border-color 0.15s;
 }
-.pitch-slot.selected .slot-circle { background: #fff; color: #060606; transform: scale(1.12); }
+.slot-card img { width: 100%; height: 100%; object-fit: cover; object-position: top center; filter: grayscale(100%) contrast(1.12); }
+.slot-plus { font-family: 'Anton', sans-serif; font-size: 22px; color: #a1a1aa; }
+.pitch-slot.selected .slot-card { border-color: #ffffff; box-shadow: 0 0 0 2px #ffffff; transform: scale(1.06); }
 .slot-label {
-  background: rgba(6,6,6,0.9); border: 1px solid rgba(255,255,255,0.25);
-  padding: 2px 8px; font-size: 11px; font-weight: 700; white-space: nowrap;
+  background: #ffffff; color: #060606; border: 1px solid #ffffff;
+  padding: 2px 7px; font-family: 'Anton', sans-serif; font-size: 12px; letter-spacing: 0.05em;
+  text-transform: uppercase; white-space: nowrap; min-width: 72px; text-align: center;
 }
+.pitch-slot.empty .slot-label { background: #0a0a0c; color: #d4d4d8; border-color: rgba(255,255,255,0.28); }
 .lineup-panel { background: var(--card); border: 1px solid var(--border); padding: 24px; }
 .bench-list { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; max-height: 410px; overflow-y: auto; }
 .bench-btn {

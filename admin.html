@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Admin — Grêmio Esportivo São José</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <style>
+    .adm-box { max-width: 980px; margin: 120px auto 80px; padding: 0 24px; }
+    .adm-card { background: #111115; border: 1px solid rgba(255,255,255,0.16); padding: 28px; margin-bottom: 24px; }
+    .adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .adm-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .adm-field label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #a1a1aa; }
+    .adm-field input, .adm-field select, .adm-field textarea {
+      padding: 11px 12px; background: #060606; border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; font-family: inherit; font-size: 14px;
+    }
+    .adm-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .adm-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 14px 16px; background: #09090b; border: 1px solid rgba(255,255,255,0.14);
+    }
+    .adm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-xs { padding: 7px 12px; font-size: 11px; }
+    @media (max-width: 720px) { .adm-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a href="./" class="nav-brand">
+      <img src="./assets/img/escudo-gesj.png" alt="Escudo" />
+      <span>Grêmio Esportivo São José • Admin</span>
+    </a>
+    <div style="display:flex; gap:12px;">
+      <a href="./" class="btn btn-outline btn-xs">Ver Site</a>
+      <button type="button" id="btnLogout" class="btn btn-outline btn-xs" style="display:none;">Sair</button>
+    </div>
+  </header>
+
+  <main class="adm-box">
+    <!-- Config warning -->
+    <div id="configWarn" class="adm-card" style="display:none;">
+      <h2 style="font-family:'Anton',sans-serif; font-size:32px; margin-bottom:10px;">CONECTAR SUPABASE</h2>
+      <p style="color:#d4d4d8;">Preencha <code>GESJ_SUPABASE_URL</code> e <code>GESJ_SUPABASE_ANON_KEY</code> no arquivo <code>js/supabase-config.js</code> e rode o <code>supabase-setup.sql</code> no SQL Editor do seu projeto Supabase.</p>
+    </div>
+
+    <!-- Login -->
+    <div id="loginBox" class="adm-card" style="max-width:460px; margin:40px auto;">
+      <span class="micro" style="margin-bottom:8px;">Acesso Restrito</span>
+      <h1 style="font-family:'Anton',sans-serif; font-size:42px; margin-bottom:20px;">PAINEL ADMIN</h1>
+      <form id="loginForm">
+        <div class="adm-field"><label>E-mail (Supabase Auth)</label><input type="email" id="loginEmail" required /></div>
+        <div class="adm-field"><label>Senha</label><input type="password" id="loginPass" required /></div>
+        <button type="submit" class="btn btn-white" style="width:100%;">Entrar</button>
+      </form>
+      <p id="loginMsg" style="color:#fca5a5; margin-top:12px; font-size:13px;"></p>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashBox" style="display:none;">
+      <!-- Notícias -->
+      <section class="adm-card">
+        <span class="micro">Gerenciar</span>
+        <h2 style="font-family:'Anton',sans-serif; font-size:38px; margin:6px 0 18px;">NOTÍCIAS</h2>
+        <form id="newsForm">
+          <input type="hidden" id="newsId" />
+          <div class="adm-grid">
+            <div class="adm-field"><label>Título</label><input type="text" id="newsTitle" required /></div>
+            <div class="adm-field"><label>Categoria</label>
+              <select id="newsTag"><option>INSTITUCIONAL</option><option>ELENCO</option><option>TORCIDA</option></select>
+            </div>
+            <div class="adm-field"><label>Data</label><input type="date" id="newsDate" required /></div>
+            <div class="adm-field"><label>Foto da Notícia (Upload ou URL)</label><input type="file" id="newsFile" accept="image/*" /></div>
+          </div>
+          <div class="adm-field"><label>URL da Imagem (opcional se fizer upload)</label><input type="text" id="newsImgUrl" placeholder="./assets/img/hero-2026.jpg" /></div>
+          <div class="adm-field"><label>Resumo</label><textarea id="newsSummary" rows="2" required></textarea></div>
+          <div class="adm-field"><label>Texto Completo</label><textarea id="newsBody" rows="4"></textarea></div>
+          <div style="display:flex; gap:10px;">
+            <button type="submit" class="btn btn-white">Salvar Notícia</button>
+            <button type="button" id="btnCancelNews" class="btn btn-outline">Limpar</button>
+          </div>
+        </form>
+        <div class="adm-list" id="admNewsList"></div>
+      </section>
+
+      <!-- Elenco -->
+      <section class="adm-card">
+        <span class="micro">Gerenciar</span>
+        <h2 style="font-family:'Anton',sans-serif; font-size:38px; margin:6px 0 18px;">ELENCO / JOGADORES</h2>
+        <form id="playerForm">
+          <input type="hidden" id="playerId" />
+          <div class="adm-grid">
+            <div class="adm-field"><label>Nome</label><input type="text" id="pName" required /></div>
+            <div class="adm-field"><label>Número</label><input type="number" id="pNum" required /></div>
+            <div class="adm-field"><label>Setor</label>
+              <select id="pPos"><option value="GOL">GOL</option><option value="ZAG">ZAG</option><option value="MEI">MEI</option><option value="ATA">ATA</option></select>
+            </div>
+            <div class="adm-field"><label>Função (ex: Meio-Campo)</label><input type="text" id="pRole" required /></div>
+            <div class="adm-field"><label>Idade</label><input type="number" id="pAge" /></div>
+            <div class="adm-field"><label>Foto do Jogador (Upload)</label><input type="file" id="pFile" accept="image/*" /></div>
+          </div>
+          <div class="adm-field"><label>URL da Foto (opcional)</label><input type="text" id="pPhotoUrl" /></div>
+          <button type="submit" class="btn btn-white">Salvar Jogador</button>
+        </form>
+        <div class="adm-list" id="admPlayersList"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase-config.js"></script>
+  <script>
+    (function () {
+      const url = window.GESJ_SUPABASE_URL;
+      const key = window.GESJ_SUPABASE_ANON_KEY;
+      if (!url || !key) {
+        document.getElementById("configWarn").style.display = "block";
+        document.getElementById("loginBox").style.display = "none";
+        return;
+      }
+      const sb = window.supabase.createClient(url, key);
+
+      async function uploadMedia(file, folder) {
+        const ext = file.name.split(".").pop();
+        const path = `${folder}/${Date.now()}.${ext}`;
+        const { error } = await sb.storage.from("gesj-media").upload(path, file);
+        if (error) throw error;
+        const { data } = sb.storage.from("gesj-media").getPublicUrl(path);
+        return data.publicUrl;
+      }
+
+      async function refreshDashboard() {
+        const { data: news } = await sb.from("gesj_news").select("*").order("date", { ascending: false });
+        const nl = document.getElementById("admNewsList");
+        nl.innerHTML = (news || []).map(n => `
+          <div class="adm-row">
+            <div><strong>${n.title}</strong><br/><small style="color:#a1a1aa;">${n.tag} • ${n.date} • Status: ${n.status}</small></div>
+            <div class="adm-actions">
+              <button class="btn btn-outline btn-xs" onclick="editNews(${n.id})">Editar</button>
+              <button class="btn btn-outline btn-xs" onclick="toggleArchive(${n.id}, '${n.status}')">${n.status === 'published' ? 'Arquivar' : 'Publicar'}</button>
+              <button class="btn btn-outline btn-xs" onclick="delNews(${n.id})">Excluir</button>
+            </div>
+          </div>`).join("");
+
+        const { data: players } = await sb.from("gesj_players").select("*").order("number", { ascending: true });
+        const pl = document.getElementById("admPlayersList");
+        pl.innerHTML = (players || []).map(p => `
+          <div class="adm-row">
+            <div><strong>#${p.number} ${p.name}</strong> <small style="color:#a1a1aa;">(${p.pos} • ${p.role})</small></div>
+            <div class="adm-actions">
+              <button class="btn btn-outline btn-xs" onclick="delPlayer(${p.id})">Remover</button>
+            </div>
+          </div>`).join("");
+
+        window._gesjNews = news || [];
+      }
+
+      window.editNews = (id) => {
+        const n = (window._gesjNews || []).find(x => x.id === id);
+        if (!n) return;
+        newsId.value = n.id; newsTitle.value = n.title; newsTag.value = n.tag;
+        newsDate.value = n.date; newsImgUrl.value = n.image; newsSummary.value = n.summary; newsBody.value = n.body || "";
+      };
+      window.toggleArchive = async (id, cur) => {
+        await sb.from("gesj_news").update({ status: cur === "published" ? "archived" : "published" }).eq("id", id);
+        refreshDashboard();
+      };
+      window.delNews = async (id) => {
+        if (confirm("Excluir notícia?")) { await sb.from("gesj_news").delete().eq("id", id); refreshDashboard(); }
+      };
+      window.delPlayer = async (id) => {
+        if (confirm("Remover jogador?")) { await sb.from("gesj_players").delete().eq("id", id); refreshDashboard(); }
+      };
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const { error } = await sb.auth.signInWithPassword({ email: loginEmail.value, password: loginPass.value });
+        if (error) { loginMsg.textContent = "Erro: " + error.message; return; }
+        checkAuth();
+      });
+
+      document.getElementById("btnLogout").addEventListener("click", async () => {
+        await sb.auth.signOut();
+        location.reload();
+      });
+
+      document.getElementById("newsForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        let img = newsImgUrl.value.trim() || "./assets/img/hero-2026.jpg";
+        if (newsFile.files[0]) img = await uploadMedia(newsFile.files[0], "news");
+        const payload = { title: newsTitle.value, tag: newsTag.value, date: newsDate.value, image: img, summary: newsSummary.value, body: newsBody.value, status: "published" };
+        if (newsId.value) await sb.from("gesj_news").update(payload).eq("id", Number(newsId.value));
+        else await sb.from("gesj_news").insert(payload);
+        e.target.reset(); newsId.value = "";
+        refreshDashboard();
+      });
+
+      document.getElementById("btnCancelNews").addEventListener("click", () => { newsForm.reset(); newsId.value = ""; });
+
+      document.getElementById("playerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        let photo = pPhotoUrl.value.trim() || null;
+        if (pFile.files[0]) photo = await uploadMedia(pFile.files[0], "players");
+        await sb.from("gesj_players").insert({ name: pName.value, number: Number(pNum.value), pos: pPos.value, role: pRole.value, age: Number(pAge.value) || null, photo });
+        e.target.reset();
+        refreshDashboard();
+      });
+
+      async function checkAuth() {
+        const { data: { session } } = await sb.auth.getSession();
+        const ok = Boolean(session);
+        loginBox.style.display = ok ? "none" : "block";
+        dashBox.style.display = ok ? "block" : "none";
+        btnLogout.style.display = ok ? "inline-flex" : "none";
+        if (ok) { newsDate.valueAsDate = new Date(); refreshDashboard(); }
+      }
+      checkAuth();
+    })();
+  </script>
+</body>
+</html>

@@ -17,27 +17,50 @@
     if (href === cleanCurrent) a.classList.add("active");
   });
 
-  // 3. Page Transition Overlay with GESJ Logo
+  // 3. Page Transition Overlay with GESJ Logo (fixes bfcache back-button stuck bug)
   const transitionEl = document.createElement("div");
   transitionEl.className = "page-transition";
   transitionEl.innerHTML = `<img src="./assets/img/escudo-gesj.png" class="pt-logo" alt="" />`;
   document.body.appendChild(transitionEl);
   const ptLogo = transitionEl.querySelector(".pt-logo");
 
-  // If arriving from a transition, run fast zoom-out fade
+  function resetTransitionOverlay() {
+    transitionEl.classList.remove("active", "zoom-out");
+    ptLogo.style.left = "";
+    ptLogo.style.top = "";
+  }
+
+  // Always reset on browser Back/Forward (bfcache restore)
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) {
+      sessionStorage.removeItem("gesj_transitioning");
+      resetTransitionOverlay();
+    }
+  });
+  window.addEventListener("popstate", () => {
+    sessionStorage.removeItem("gesj_transitioning");
+    resetTransitionOverlay();
+  });
+
+  // If arriving from a transition, run super-zoom & fade-out after load
   if (sessionStorage.getItem("gesj_transitioning") === "1") {
     sessionStorage.removeItem("gesj_transitioning");
     ptLogo.style.left = "50%";
     ptLogo.style.top = "50%";
     transitionEl.classList.add("active");
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
+    window.addEventListener("load", () => {
+      setTimeout(() => {
         transitionEl.classList.add("zoom-out");
-        setTimeout(() => {
-          transitionEl.classList.remove("active", "zoom-out");
-        }, 300);
-      });
-    });
+        setTimeout(resetTransitionOverlay, 340);
+      }, 60);
+    }, { once: true });
+    // Safety fallback in case load already fired
+    setTimeout(() => {
+      if (transitionEl.classList.contains("active")) {
+        transitionEl.classList.add("zoom-out");
+        setTimeout(resetTransitionOverlay, 340);
+      }
+    }, 350);
   }
 
   function navigateWithTransition(href, originEl) {
@@ -91,6 +114,24 @@
     }
   }
 
+  // Optional Supabase REST reader (falls back to JSON if not configured)
+  async function loadTableOrJSON(table, queryParams, jsonPath) {
+    const url = window.GESJ_SUPABASE_URL;
+    const key = window.GESJ_SUPABASE_ANON_KEY;
+    if (url && key) {
+      try {
+        const res = await fetch(`${url}/rest/v1/${table}?${queryParams}`, {
+          headers: { apikey: key, Authorization: `Bearer ${key}` }
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length) return rows;
+        }
+      } catch (_) {}
+    }
+    return loadJSON(jsonPath, []);
+  }
+
   // Museum Lightbox
   function openLightbox(img, meta, title, desc) {
     let modal = document.getElementById("gesjModal");
@@ -121,25 +162,25 @@
     modal.classList.add("open");
   }
 
-  // Tactical Pitch Builder ("Monte seu Alvinegro")
+  // Tactical Pitch Builder ("Monte seu Alvinegro" — Selemengo card style, well spaced)
   const FORMATIONS = {
     "4-3-3": [
-      { label: "GOL", x: 50, y: 88 },
-      { label: "LE", x: 16, y: 70 }, { label: "ZAG", x: 38, y: 73 }, { label: "ZAG", x: 62, y: 73 }, { label: "LD", x: 84, y: 70 },
-      { label: "VOL", x: 50, y: 53 }, { label: "MEI", x: 28, y: 45 }, { label: "MEI", x: 72, y: 45 },
-      { label: "PE", x: 20, y: 22 }, { label: "ATA", x: 50, y: 16 }, { label: "PD", x: 80, y: 22 }
+      { label: "GOL", x: 50, y: 85 },
+      { label: "LE",  x: 15, y: 66 }, { label: "ZAG", x: 38, y: 69 }, { label: "ZAG", x: 62, y: 69 }, { label: "LD", x: 85, y: 66 },
+      { label: "VOL", x: 50, y: 49 }, { label: "MEI", x: 25, y: 41 }, { label: "MEI", x: 75, y: 41 },
+      { label: "PE",  x: 19, y: 18 }, { label: "ATA", x: 50, y: 14 }, { label: "PD", x: 81, y: 18 }
     ],
     "4-4-2": [
-      { label: "GOL", x: 50, y: 88 },
-      { label: "LE", x: 16, y: 70 }, { label: "ZAG", x: 38, y: 73 }, { label: "ZAG", x: 62, y: 73 }, { label: "LD", x: 84, y: 70 },
-      { label: "ME", x: 18, y: 46 }, { label: "VOL", x: 40, y: 50 }, { label: "VOL", x: 60, y: 50 }, { label: "MD", x: 82, y: 46 },
-      { label: "ATA", x: 36, y: 20 }, { label: "ATA", x: 64, y: 20 }
+      { label: "GOL", x: 50, y: 85 },
+      { label: "LE",  x: 15, y: 66 }, { label: "ZAG", x: 38, y: 69 }, { label: "ZAG", x: 62, y: 69 }, { label: "LD", x: 85, y: 66 },
+      { label: "ME",  x: 16, y: 43 }, { label: "VOL", x: 39, y: 48 }, { label: "VOL", x: 61, y: 48 }, { label: "MD", x: 84, y: 43 },
+      { label: "ATA", x: 34, y: 18 }, { label: "ATA", x: 66, y: 18 }
     ],
     "3-5-2": [
-      { label: "GOL", x: 50, y: 88 },
-      { label: "ZAG", x: 26, y: 72 }, { label: "ZAG", x: 50, y: 74 }, { label: "ZAG", x: 74, y: 72 },
-      { label: "ALA", x: 14, y: 48 }, { label: "VOL", x: 36, y: 53 }, { label: "MEI", x: 50, y: 42 }, { label: "VOL", x: 64, y: 53 }, { label: "ALA", x: 86, y: 48 },
-      { label: "ATA", x: 37, y: 20 }, { label: "ATA", x: 63, y: 20 }
+      { label: "GOL", x: 50, y: 85 },
+      { label: "ZAG", x: 24, y: 68 }, { label: "ZAG", x: 50, y: 71 }, { label: "ZAG", x: 76, y: 68 },
+      { label: "ALA", x: 14, y: 44 }, { label: "VOL", x: 35, y: 49 }, { label: "MEI", x: 50, y: 36 }, { label: "VOL", x: 65, y: 49 }, { label: "ALA", x: 86, y: 44 },
+      { label: "ATA", x: 34, y: 17 }, { label: "ATA", x: 66, y: 17 }
     ]
   };
 
@@ -161,11 +202,16 @@
         const assigned = assignments[idx];
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "pitch-slot" + (idx === selectedSlotIdx ? " selected" : "");
+        btn.className = "pitch-slot" + (idx === selectedSlotIdx ? " selected" : "") + (assigned ? "" : " empty");
         btn.style.left = `${slot.x}%`;
         btn.style.top = `${slot.y}%`;
+        const photoHtml = assigned
+          ? (assigned.photo
+              ? `<img src="${assigned.photo}" alt="${assigned.name}" />`
+              : `<img src="./assets/img/escudo-gesj.png" alt="${assigned.name}" style="width:36px;height:36px;object-fit:contain;opacity:0.75;" />`)
+          : `<span class="slot-plus">+</span>`;
         btn.innerHTML = `
-          <span class="slot-circle">${assigned ? assigned.number : "+"}</span>
+          <span class="slot-card">${photoHtml}</span>
           <span class="slot-label">${assigned ? assigned.name : slot.label}</span>
         `;
         btn.addEventListener("click", () => {
@@ -220,7 +266,7 @@
     // News List (links to dedicated noticia.html?id=...)
     const newsGrid = document.getElementById("newsGrid");
     if (newsGrid) {
-      const news = await loadJSON("./data/news.json", []);
+      const news = await loadTableOrJSON("gesj_news", "status=eq.published&order=date.desc", "./data/news.json");
       const renderNews = (tag) => {
         const list = tag === "ALL" ? news : news.filter((n) => n.tag === tag);
         newsGrid.innerHTML = list
@@ -255,9 +301,9 @@
     // Dedicated News Article Page
     const articleContainer = document.getElementById("articleContainer");
     if (articleContainer) {
-      const news = await loadJSON("./data/news.json", []);
+      const news = await loadTableOrJSON("gesj_news", "status=eq.published&order=date.desc", "./data/news.json");
       const id = new URLSearchParams(location.search).get("id");
-      const item = news.find((n) => n.id === id) || news[0];
+      const item = news.find((n) => String(n.id) === String(id)) || news[0];
       if (item) {
         document.title = `${item.title} — Grêmio Esportivo São José`;
         document.getElementById("artMeta").textContent = `${item.tag} • ${item.date}`;
@@ -265,7 +311,7 @@
         document.getElementById("artCover").src = item.image;
         document.getElementById("artBody").innerHTML = `
           <p>${item.summary}</p>
-          <p>O Grêmio Esportivo São José segue firme em sua preparação para a temporada 2027 na Série B do Campeonato Brasileiro. A diretoria e a comissão técnica trabalham diariamente para honrar a camisa alvinegra desde 1967.</p>
+          ${item.body ? `<p>${item.body}</p>` : `<p>O Grêmio Esportivo São José segue firme em sua preparação para a temporada 2027 na Série B do Campeonato Brasileiro. A diretoria e a comissão técnica trabalham diariamente para honrar a camisa alvinegra desde 1967.</p>`}
         `;
       }
       const backBtn = document.getElementById("btnBackHistory");
@@ -282,7 +328,7 @@
     // Players & Lineup Builder
     const playersGrid = document.getElementById("playersGrid");
     if (playersGrid) {
-      const players = await loadJSON("./data/players.json", []);
+      const players = await loadTableOrJSON("gesj_players", "order=number.asc", "./data/players.json");
       const renderPlayers = (pos) => {
         const list = pos === "ALL" ? players : players.filter((p) => p.pos === pos);
         playersGrid.innerHTML = list
@@ -319,7 +365,7 @@
     // Museum
     const museumGrid = document.getElementById("museumGrid");
     if (museumGrid) {
-      const museum = await loadJSON("./data/museum.json", []);
+      const museum = await loadTableOrJSON("gesj_museum", "order=year.asc", "./data/museum.json");
       museumGrid.innerHTML = museum
         .map(
           (m) => `
