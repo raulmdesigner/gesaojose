@@ -10,20 +10,18 @@
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <div class="grain" aria-hidden="true"></div>
-
   <header class="navbar">
-    <a href="index.html" class="nav-brand">
-      <img src="./assets/img/escudo-gesj.png" alt="Escudo G.E. São José" />
-      <span>G.E. SÃO JOSÉ</span>
+    <a href="./" class="nav-brand">
+      <img src="./assets/img/escudo-gesj.png" alt="Escudo Grêmio Esportivo São José" />
+      <span>Grêmio Esportivo São José</span>
     </a>
     <nav class="nav-links" id="navLinks">
-      <a href="index.html">Início</a>
-      <a href="historia.html">História</a>
-      <a href="noticias.html">Notícias</a>
-      <a href="elenco.html">Elenco</a>
-      <a href="museu.html">Museu</a>
-      <a href="links.html">Links</a>
+      <a href="./">Início</a>
+      <a href="./historia">História</a>
+      <a href="./noticias">Notícias</a>
+      <a href="./elenco">Elenco</a>
+      <a href="./museu">Museu</a>
+      <a href="./links">Links</a>
     </nav>
     <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menu">☰</button>
   </header>
@@ -34,21 +32,16 @@
     <div class="hero-overlay"></div>
     <div class="container hero-content">
       <span class="hero-kicker reveal">Since 1967 • Tudo é Alvinegro</span>
-      <h1 class="hero-title reveal">
-        GRÊMIO ESPORTIVO
-        <span class="serif">SÃO JOSÉ</span>
-      </h1>
-      <p class="hero-sub reveal">
-        Bicampeão Paulista (1988 • 1999) e Bicampeão Brasileiro da Série C (1990 • 2026). A tradição de 1967 entra em uma nova era na Série B 2027.
-      </p>
+      <span class="hero-pretitle reveal">Grêmio Esportivo</span>
+      <h1 class="hero-title reveal">SÃO JOSÉ</h1>
       <div class="hero-actions reveal">
-        <a href="historia.html" class="btn btn-white">Conheça Nossa História</a>
-        <a href="noticias.html" class="btn btn-outline">Últimas Notícias</a>
+        <a href="./historia" class="btn btn-white">Conheça Nossa História</a>
+        <a href="./noticias" class="btn btn-outline">Últimas Notícias</a>
       </div>
     </div>
   </section>
 
-  <!-- Marquee Huge Inc style -->
+  <!-- Marquee -->
   <div class="marquee-wrap" aria-hidden="true">
     <div class="marquee-track">
       <span>SINCE 1967</span><span class="dot">•</span>
@@ -66,63 +59,51 @@
     </div>
   </div>
 
-  <!-- Navegação por Páginas (Bento Grid) -->
+  <!-- Final da Landing Page: Universo Alvinegro (cards diferenciados) -->
   <section class="section">
     <div class="container">
       <div class="section-head reveal">
         <div>
           <span class="micro">Explore o Clube</span>
-          <h2>UNIVERSO <span class="serif">ALVINEGRO</span></h2>
+          <h2>UNIVERSO <span class="muted-word">ALVINEGRO</span></h2>
         </div>
       </div>
       <div class="bento-grid">
-        <a href="historia.html" class="bento-card reveal">
-          <div>
+        <a href="./historia" class="bento-card bento-historia reveal">
+          <img src="./assets/img/museu-1967.jpg" alt="" class="bento-bg" />
+          <div class="bento-inner">
             <span class="micro">01 • 1967—2027</span>
             <h3>História</h3>
             <p>Da várzea operária ao bi paulista, o legado do Seu Zeca e a retomada nacional.</p>
           </div>
           <span class="bento-arrow">→</span>
         </a>
-        <a href="noticias.html" class="bento-card reveal">
-          <div>
-            <span class="micro">02 • Cobertura</span>
+        <a href="./noticias" class="bento-card bento-noticias reveal">
+          <div class="bento-inner">
+            <span class="micro">02 • Sala de Imprensa</span>
             <h3>Notícias</h3>
             <p>Reforços, bastidores, jogos e comunicados oficiais do clube.</p>
           </div>
           <span class="bento-arrow">→</span>
         </a>
-        <a href="elenco.html" class="bento-card reveal">
-          <div>
+        <a href="./elenco" class="bento-card bento-elenco reveal">
+          <div class="bento-inner">
             <span class="micro">03 • Temporada 2027</span>
-            <h3>Elenco</h3>
-            <p>Conheça todos os jogadores por posição que defendem o manto na Série B.</p>
+            <h3>Elenco &amp; Tática</h3>
+            <p>Plantel profissional e o simulador interativo Monte seu Alvinegro.</p>
           </div>
           <span class="bento-arrow">→</span>
         </a>
-        <a href="museu.html" class="bento-card reveal">
-          <div>
-            <span class="micro">04 • Acervo</span>
+        <a href="./museu" class="bento-card bento-museu reveal">
+          <img src="./assets/img/museu-1990.jpg" alt="" class="bento-bg" />
+          <div class="bento-inner">
+            <span class="micro">04 • Sala de Troféus</span>
             <h3>Museu</h3>
-            <p>Sala de troféus e fotografias históricas dos nossos grandes títulos.</p>
+            <p>Taças oficiais e fotografias históricas das nossas maiores conquistas.</p>
           </div>
           <span class="bento-arrow">→</span>
         </a>
       </div>
-    </div>
-  </section>
-
-  <!-- Destaques Recentes -->
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head reveal">
-        <div>
-          <span class="micro">Destaques</span>
-          <h2>ÚLTIMAS <span class="serif">NOTÍCIAS</span></h2>
-        </div>
-        <a href="noticias.html" class="btn btn-outline">Ver Todas →</a>
-      </div>
-      <div class="cards-grid" id="newsGrid" data-limit="3"></div>
     </div>
   </section>
 
@@ -134,7 +115,7 @@
       </div>
       <div class="footer-right">
         <a href="https://instagram.com/ge.saojose" target="_blank" rel="noopener" class="footer-link">@ge.saojose</a>
-        <a href="termos.html" class="footer-link">Termos &amp; Sobre o Projeto</a>
+        <a href="./termos" class="footer-link">Termos &amp; Sobre o Projeto</a>
       </div>
     </div>
   </footer>

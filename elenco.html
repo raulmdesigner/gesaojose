@@ -10,20 +10,18 @@
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <div class="grain" aria-hidden="true"></div>
-
   <header class="navbar">
-    <a href="index.html" class="nav-brand">
-      <img src="./assets/img/escudo-gesj.png" alt="Escudo G.E. São José" />
-      <span>G.E. SÃO JOSÉ</span>
+    <a href="./" class="nav-brand">
+      <img src="./assets/img/escudo-gesj.png" alt="Escudo Grêmio Esportivo São José" />
+      <span>Grêmio Esportivo São José</span>
     </a>
     <nav class="nav-links" id="navLinks">
-      <a href="index.html">Início</a>
-      <a href="historia.html">História</a>
-      <a href="noticias.html">Notícias</a>
-      <a href="elenco.html">Elenco</a>
-      <a href="museu.html">Museu</a>
-      <a href="links.html">Links</a>
+      <a href="./">Início</a>
+      <a href="./historia">História</a>
+      <a href="./noticias">Notícias</a>
+      <a href="./elenco">Elenco</a>
+      <a href="./museu">Museu</a>
+      <a href="./links">Links</a>
     </nav>
     <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menu">☰</button>
   </header>
@@ -32,7 +30,7 @@
     <div class="container">
       <span class="micro reveal">Temporada 2027 • Série B</span>
       <h1 class="reveal">ELENCO <span class="serif">PROFISSIONAL</span></h1>
-      <p class="reveal">Filtre por setor do campo e confira os atletas do plantel alvinegro.</p>
+      <p class="reveal">Confira o plantel completo e escale o seu time ideal no campinho abaixo.</p>
     </div>
   </section>
 
@@ -49,6 +47,41 @@
     </div>
   </section>
 
+  <!-- Monte seu Alvinegro -->
+  <section class="section section-alt" id="monte-seu-time">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <span class="micro">Simulador Tático</span>
+          <h2>MONTE SEU <span class="muted-word">ALVINEGRO</span></h2>
+        </div>
+      </div>
+
+      <div class="lineup-builder">
+        <div class="pitch" id="tacticalPitch">
+          <div class="pitch-lines">
+            <div class="pitch-mid"></div>
+            <div class="pitch-circle"></div>
+          </div>
+        </div>
+
+        <div class="lineup-panel">
+          <span class="micro">1. Escolha a Formação</span>
+          <div style="display:flex; gap:10px; margin:12px 0 22px; flex-wrap:wrap;">
+            <select id="formationSelect" style="flex:1; padding:12px 14px; background:#060606; color:#fff; border:1px solid rgba(255,255,255,0.25); font-weight:700;">
+              <option value="4-3-3">4-3-3 Ofensivo</option>
+              <option value="4-4-2">4-4-2 Clássico</option>
+              <option value="3-5-2">3-5-2 Alvinegro</option>
+            </select>
+            <button type="button" class="btn btn-outline" id="btnClearLineup">Limpar</button>
+          </div>
+          <span class="micro">2. Selecione uma posição no campo e clique no jogador:</span>
+          <div class="bench-list" id="benchList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-left">
@@ -57,7 +90,7 @@
       </div>
       <div class="footer-right">
         <a href="https://instagram.com/ge.saojose" target="_blank" rel="noopener" class="footer-link">@ge.saojose</a>
-        <a href="termos.html" class="footer-link">Termos &amp; Sobre o Projeto</a>
+        <a href="./termos" class="footer-link">Termos &amp; Sobre o Projeto</a>
       </div>
     </div>
   </footer>
