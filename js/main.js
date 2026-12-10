@@ -374,7 +374,7 @@
           <div class="museum-info">
             <span>${m.year}</span>
             <h3>${m.title}</h3>
-            <p>${m.desc}</p>
+            <p>${m.description || m.desc || ""}</p>
           </div>
         </article>`
         )
@@ -382,7 +382,7 @@
       museumGrid.querySelectorAll(".museum-card").forEach((card, i) => {
         card.addEventListener("click", () => {
           const item = museum[i];
-          openLightbox(item.image, `MUSEU ALVINEGRO • ${item.year}`, item.title, item.desc);
+          openLightbox(item.image, `MUSEU ALVINEGRO • ${item.year}`, item.title, item.description || item.desc || "");
         });
       });
     }
