@@ -1,21 +1,57 @@
 (function () {
-  // 1. Mobile menu
-  const toggle = document.getElementById("navToggle");
-  const navLinks = document.getElementById("navLinks");
-  if (toggle && navLinks) {
-    toggle.addEventListener("click", () => navLinks.classList.toggle("open"));
-    navLinks.querySelectorAll("a").forEach((a) =>
-      a.addEventListener("click", () => navLinks.classList.remove("open"))
-    );
-  }
+  // 1. Eagle + 3-Dots Animated Menu across all pages
+  const navbar = document.querySelector(".navbar");
+  const oldNavLinks = document.getElementById("navLinks");
+  const oldToggle = document.getElementById("navToggle");
+  if (navbar && !document.getElementById("eagleBtn")) {
+    if (oldNavLinks) oldNavLinks.style.display = "none";
+    if (oldToggle) oldToggle.style.display = "none";
 
-  // 2. Highlight active nav link (supporting clean URLs without .html)
-  const rawPath = location.pathname.split("/").pop() || "";
-  const cleanCurrent = rawPath.replace(/\.html$/, "") || "index";
-  document.querySelectorAll(".nav-links a").forEach((a) => {
-    const href = (a.getAttribute("href") || "").replace(/^\.\//, "").replace(/\.html$/, "") || "index";
-    if (href === cleanCurrent) a.classList.add("active");
-  });
+    const eagleBtn = document.createElement("button");
+    eagleBtn.type = "button";
+    eagleBtn.id = "eagleBtn";
+    eagleBtn.className = "eagle-btn";
+    eagleBtn.setAttribute("aria-label", "Abrir menu");
+    eagleBtn.innerHTML = `
+      <svg class="eagle-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 22C16 14 26 16 32 24C38 16 48 14 56 22C49 26 43 30 38 36L32 52L26 36C21 30 15 26 8 22Z" fill="#ffffff"/>
+        <path d="M29 14L32 8L35 14L32 20L29 14Z" fill="#ffffff"/>
+      </svg>
+      <span class="eagle-dots">⋮</span>
+    `;
+    navbar.appendChild(eagleBtn);
+
+    const drawer = document.createElement("nav");
+    drawer.id = "eagleDrawer";
+    drawer.className = "eagle-drawer";
+    drawer.innerHTML = `
+      <a href="./">Início</a>
+      <a href="./historia">História</a>
+      <a href="./noticias">Notícias</a>
+      <a href="./elenco">Elenco</a>
+      <a href="./museu">Museu</a>
+      <a href="./links">Links</a>
+      <a href="./em-construcao?canal=Entre+em+Contato">Contato</a>
+    `;
+    document.body.appendChild(drawer);
+
+    const rawPath = location.pathname.split("/").pop() || "";
+    const cleanCurrent = rawPath.replace(/\.html$/, "") || "index";
+    drawer.querySelectorAll("a").forEach((a) => {
+      const href = (a.getAttribute("href") || "").replace(/^\.\//, "").replace(/\.html$/, "") || "index";
+      if (href === cleanCurrent) a.classList.add("active");
+      a.addEventListener("click", () => {
+        eagleBtn.classList.remove("flying");
+        drawer.classList.remove("open");
+      });
+    });
+
+    eagleBtn.addEventListener("click", () => {
+      const opening = !drawer.classList.contains("open");
+      eagleBtn.classList.toggle("flying", opening);
+      drawer.classList.toggle("open", opening);
+    });
+  }
 
   // 3. Page Transition Overlay with GESJ Logo (fixes bfcache back-button stuck bug)
   const transitionEl = document.createElement("div");
@@ -262,7 +298,85 @@
     renderBench();
   }
 
+  async function applySettingsAndVisit() {
+    const url = window.GESJ_SUPABASE_URL;
+    const key = window.GESJ_SUPABASE_ANON_KEY;
+    if (!url || !key) {
+      // Wire default match details modal even without Supabase
+      const btnDet = document.getElementById("btnMatchDetails");
+      if (btnDet) {
+        btnDet.addEventListener("click", () => {
+          openLightbox("./assets/img/hero-2026.jpg", "PRÓXIMO JOGO • SÉRIE B 2027", "Grêmio Esportivo São José × Adversário FC", "Estreia oficial na Série B 2027. Em breve mais informações.");
+        });
+      }
+      return;
+    }
+
+    // Track visit once per session
+    if (!sessionStorage.getItem("gesj_visited")) {
+      sessionStorage.setItem("gesj_visited", "1");
+      fetch(`${url}/rest/v1/gesj_visits`, {
+        method: "POST",
+        headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ page: location.pathname || "/" })
+      }).catch(() => {});
+    }
+
+    try {
+      const res = await fetch(`${url}/rest/v1/gesj_settings?id=eq.1`, {
+        headers: { apikey: key, Authorization: `Bearer ${key}` }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      const cfg = rows && rows[0];
+      if (!cfg) return;
+
+      if (cfg.bg_color) document.documentElement.style.setProperty("--bg", cfg.bg_color);
+      if (cfg.text_color) document.documentElement.style.setProperty("--text", cfg.text_color);
+      if (cfg.animations_enabled === false) {
+        document.querySelectorAll(".reveal").forEach((el) => el.classList.add("visible"));
+      }
+
+      if (cfg.hero_kicker && document.getElementById("heroKicker")) document.getElementById("heroKicker").textContent = cfg.hero_kicker;
+      if (cfg.hero_pretitle && document.getElementById("heroPretitle")) document.getElementById("heroPretitle").textContent = cfg.hero_pretitle;
+      if (cfg.hero_title && document.getElementById("heroTitle")) document.getElementById("heroTitle").textContent = cfg.hero_title;
+
+      const mt = document.getElementById("marqueeTrack");
+      if (mt && cfg.marquee_text) {
+        const parts = cfg.marquee_text.split("•").map(s => `<span>${s.trim()}</span>`).join('<span class="dot">•</span>');
+        mt.innerHTML = parts + '<span class="dot">•</span>' + parts;
+      }
+
+      const mb = document.getElementById("matchBar");
+      if (mb) {
+        mb.classList.toggle("visible", cfg.match_enabled !== false);
+        if (cfg.match_competition) document.getElementById("mbComp").textContent = cfg.match_competition;
+        document.getElementById("mbInfo").textContent = `${cfg.match_date || ""} • ${cfg.match_venue || ""} (${cfg.match_home_away || "CASA"})`;
+        document.getElementById("mbOppName").textContent = cfg.match_opponent_name || "Adversário";
+        if (cfg.match_opponent_logo) {
+          const ol = document.getElementById("mbOppLogo");
+          ol.src = cfg.match_opponent_logo;
+          ol.style.opacity = "1";
+        }
+        const isUpcoming = cfg.match_status === "upcoming";
+        document.getElementById("mbScoreHome").textContent = isUpcoming ? "" : (cfg.match_gesj_score ?? 0);
+        document.getElementById("mbScoreAway").textContent = isUpcoming ? "" : (cfg.match_opp_score ?? 0);
+        const pill = document.getElementById("mbStatus");
+        pill.className = "match-status-pill " + (cfg.match_status || "upcoming");
+        pill.textContent = cfg.match_status === "live" ? "AO VIVO" : (cfg.match_status === "finished" ? "ENCERRADO" : "VS");
+
+        const btnDet = document.getElementById("btnMatchDetails");
+        if (btnDet) {
+          btnDet.onclick = () => {
+            openLightbox("./assets/img/hero-2026.jpg", `${cfg.match_competition} • ${cfg.match_date}`, `São José × ${cfg.match_opponent_name}`, cfg.match_details || "");
+          };
+        }
+      }
+    } catch (_) {}
+  }
+
   async function init() {
+    await applySettingsAndVisit();
     // News List (links to dedicated noticia.html?id=...)
     const newsGrid = document.getElementById("newsGrid");
     if (newsGrid) {
@@ -328,7 +442,8 @@
     // Players & Lineup Builder
     const playersGrid = document.getElementById("playersGrid");
     if (playersGrid) {
-      const players = await loadTableOrJSON("gesj_players", "order=number.asc", "./data/players.json");
+      const rawPlayers = await loadTableOrJSON("gesj_players", "order=number.asc", "./data/players.json");
+      const players = rawPlayers.filter((p) => p.status !== "archived");
       const renderPlayers = (pos) => {
         const list = pos === "ALL" ? players : players.filter((p) => p.pos === pos);
         playersGrid.innerHTML = list
