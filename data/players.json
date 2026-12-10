@@ -1,7 +1,12 @@
 [
-  { "number": 1,  "name": "Gabriel Silva",   "pos": "GOL", "role": "Goleiro" },
-  { "number": 4,  "name": "Matheus Rocha",   "pos": "ZAG", "role": "Zagueiro" },
-  { "number": 10, "name": "E. Ribeiro",      "pos": "MEI", "role": "Meio-Campo" },
-  { "number": 20, "name": "Lucas Lima",      "pos": "MEI", "role": "Meio-Campo" },
-  { "number": 9,  "name": "R. Navarro",      "pos": "ATA", "role": "Atacante" }
+  { "number": 1,  "name": "Gabriel Silva",   "pos": "GOL", "role": "Goleiro",     "age": 27, "foot": "Direito" },
+  { "number": 12, "name": "Rafael Costa",    "pos": "GOL", "role": "Goleiro",     "age": 22, "foot": "Direito" },
+  { "number": 4,  "name": "Matheus Rocha",   "pos": "ZAG", "role": "Zagueiro",    "age": 26, "foot": "Direito" },
+  { "number": 3,  "name": "Lucas Andrade",   "pos": "ZAG", "role": "Zagueiro",    "age": 29, "foot": "Esquerdo" },
+  { "number": 6,  "name": "Bruno Mendes",    "pos": "ZAG", "role": "Lateral",     "age": 24, "foot": "Esquerdo" },
+  { "number": 10, "name": "E. Ribeiro",      "pos": "MEI", "role": "Meio-Campo",  "age": 35, "foot": "Esquerdo" },
+  { "number": 20, "name": "Lucas Lima",      "pos": "MEI", "role": "Meio-Campo",  "age": 34, "foot": "Esquerdo" },
+  { "number": 8,  "name": "Danilo Ferreira", "pos": "MEI", "role": "Volante",     "age": 25, "foot": "Direito" },
+  { "number": 9,  "name": "R. Navarro",      "pos": "ATA", "role": "Atacante",    "age": 26, "foot": "Direito" },
+  { "number": 7,  "name": "Thiago Alves",    "pos": "ATA", "role": "Ponta",       "age": 23, "foot": "Direito" }
 ]

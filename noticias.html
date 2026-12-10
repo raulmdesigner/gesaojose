@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notícias — Grêmio Esportivo São José</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <a href="index.html" class="nav-brand">
+      <img src="./assets/img/escudo-gesj.png" alt="Escudo G.E. São José" />
+      <span>G.E. SÃO JOSÉ</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">Início</a>
+      <a href="historia.html">História</a>
+      <a href="noticias.html">Notícias</a>
+      <a href="elenco.html">Elenco</a>
+      <a href="museu.html">Museu</a>
+      <a href="links.html">Links</a>
+    </nav>
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menu">☰</button>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <span class="micro reveal">Sala de Imprensa</span>
+      <h1 class="reveal">ÚLTIMAS <span class="serif">NOTÍCIAS</span></h1>
+      <p class="reveal">Clique em qualquer matéria para ler em destaque.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar">
+        <button type="button" class="filter-btn active" data-news-filter="ALL">Todas</button>
+        <button type="button" class="filter-btn" data-news-filter="INSTITUCIONAL">Institucional</button>
+        <button type="button" class="filter-btn" data-news-filter="ELENCO">Elenco</button>
+        <button type="button" class="filter-btn" data-news-filter="TORCIDA">Torcida</button>
+      </div>
+      <div class="cards-grid" id="newsGrid"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <img src="./assets/img/escudo-gesj.png" alt="G.E. São José" />
+        <span>Grêmio Esportivo São José • Since 1967</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://instagram.com/ge.saojose" target="_blank" rel="noopener" class="footer-link">@ge.saojose</a>
+        <a href="termos.html" class="footer-link">Termos &amp; Sobre o Projeto</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/main.js"></script>
+</body>
+</html>

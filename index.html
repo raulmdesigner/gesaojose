@@ -12,101 +12,117 @@
 <body>
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- Navbar -->
   <header class="navbar">
-    <a href="#inicio" class="nav-brand">
+    <a href="index.html" class="nav-brand">
       <img src="./assets/img/escudo-gesj.png" alt="Escudo G.E. São José" />
       <span>G.E. SÃO JOSÉ</span>
     </a>
     <nav class="nav-links" id="navLinks">
-      <a href="#historia">História</a>
-      <a href="#noticias">Notícias</a>
-      <a href="#elenco">Elenco</a>
-      <a href="#museu">Museu</a>
-      <a href="#links">Links</a>
+      <a href="index.html">Início</a>
+      <a href="historia.html">História</a>
+      <a href="noticias.html">Notícias</a>
+      <a href="elenco.html">Elenco</a>
+      <a href="museu.html">Museu</a>
+      <a href="links.html">Links</a>
     </nav>
     <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menu">☰</button>
   </header>
 
   <!-- Hero -->
-  <section id="inicio" class="hero">
+  <section class="hero">
     <img src="./assets/img/hero-2026.jpg" alt="Elenco Campeão 2026" class="hero-bg" />
     <div class="hero-overlay"></div>
     <div class="container hero-content">
-      <div class="hero-kicker reveal">Since 1967 • Tudo é Alvinegro</div>
+      <span class="hero-kicker reveal">Since 1967 • Tudo é Alvinegro</span>
       <h1 class="hero-title reveal">
         GRÊMIO ESPORTIVO
         <span class="serif">SÃO JOSÉ</span>
       </h1>
       <p class="hero-sub reveal">
-        Bicampeão Paulista (1988 • 1999) e Bicampeão Brasileiro da Série C (1990 • 2026). A história continua na Série B 2027.
+        Bicampeão Paulista (1988 • 1999) e Bicampeão Brasileiro da Série C (1990 • 2026). A tradição de 1967 entra em uma nova era na Série B 2027.
       </p>
       <div class="hero-actions reveal">
-        <a href="#historia" class="btn btn-white">Conheça Nossa História</a>
-        <a href="#noticias" class="btn btn-outline">Últimas Notícias</a>
+        <a href="historia.html" class="btn btn-white">Conheça Nossa História</a>
+        <a href="noticias.html" class="btn btn-outline">Últimas Notícias</a>
       </div>
     </div>
   </section>
 
-  <!-- História -->
-  <section id="historia" class="section">
+  <!-- Marquee Huge Inc style -->
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track">
+      <span>SINCE 1967</span><span class="dot">•</span>
+      <span>TUDO É ALVINEGRO</span><span class="dot">•</span>
+      <span>PAULISTÃO 1988 &amp; 1999</span><span class="dot">•</span>
+      <span>SÉRIE C 1990 &amp; 2026</span><span class="dot">•</span>
+      <span>SÉRIE B 2027</span><span class="dot">•</span>
+      <span>@GE.SAOJOSE</span><span class="dot">•</span>
+      <span>SINCE 1967</span><span class="dot">•</span>
+      <span>TUDO É ALVINEGRO</span><span class="dot">•</span>
+      <span>PAULISTÃO 1988 &amp; 1999</span><span class="dot">•</span>
+      <span>SÉRIE C 1990 &amp; 2026</span><span class="dot">•</span>
+      <span>SÉRIE B 2027</span><span class="dot">•</span>
+      <span>@GE.SAOJOSE</span><span class="dot">•</span>
+    </div>
+  </div>
+
+  <!-- Navegação por Páginas (Bento Grid) -->
+  <section class="section">
     <div class="container">
       <div class="section-head reveal">
-        <span class="micro">1967 — 2027</span>
-        <h2>CONHEÇA NOSSA <span class="serif">HISTÓRIA</span></h2>
+        <div>
+          <span class="micro">Explore o Clube</span>
+          <h2>UNIVERSO <span class="serif">ALVINEGRO</span></h2>
+        </div>
       </div>
-      <div class="timeline-grid">
-        <article class="tl-item reveal"><span class="tl-year">1967</span><h3>Fundação</h3><p>Nasce o Alvinegro na várzea operária de São José.</p></article>
-        <article class="tl-item reveal"><span class="tl-year">1988</span><h3>Campeão Paulista</h3><p>O interior cala a capital e conquista seu 1º estadual.</p></article>
-        <article class="tl-item reveal"><span class="tl-year">1990</span><h3>Campeão Série C</h3><p>Primeiro título nacional e acesso à Série B de 1991.</p></article>
-        <article class="tl-item reveal"><span class="tl-year">1999</span><h3>Bicampeão Paulista</h3><p>O auge da era Seu Zeca, o presidente que virou mascote.</p></article>
-        <article class="tl-item reveal"><span class="tl-year">2010–16</span><h3>Resistência</h3><p>Anos difíceis superados pela força da arquibancada.</p></article>
-        <article class="tl-item highlight reveal"><span class="tl-year">2026</span><h3>Campeão Série C</h3><p>Retomada histórica rumo à Série B 2027.</p></article>
+      <div class="bento-grid">
+        <a href="historia.html" class="bento-card reveal">
+          <div>
+            <span class="micro">01 • 1967—2027</span>
+            <h3>História</h3>
+            <p>Da várzea operária ao bi paulista, o legado do Seu Zeca e a retomada nacional.</p>
+          </div>
+          <span class="bento-arrow">→</span>
+        </a>
+        <a href="noticias.html" class="bento-card reveal">
+          <div>
+            <span class="micro">02 • Cobertura</span>
+            <h3>Notícias</h3>
+            <p>Reforços, bastidores, jogos e comunicados oficiais do clube.</p>
+          </div>
+          <span class="bento-arrow">→</span>
+        </a>
+        <a href="elenco.html" class="bento-card reveal">
+          <div>
+            <span class="micro">03 • Temporada 2027</span>
+            <h3>Elenco</h3>
+            <p>Conheça todos os jogadores por posição que defendem o manto na Série B.</p>
+          </div>
+          <span class="bento-arrow">→</span>
+        </a>
+        <a href="museu.html" class="bento-card reveal">
+          <div>
+            <span class="micro">04 • Acervo</span>
+            <h3>Museu</h3>
+            <p>Sala de troféus e fotografias históricas dos nossos grandes títulos.</p>
+          </div>
+          <span class="bento-arrow">→</span>
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- Notícias -->
-  <section id="noticias" class="section section-alt">
+  <!-- Destaques Recentes -->
+  <section class="section section-alt">
     <div class="container">
       <div class="section-head reveal">
-        <span class="micro">Atualizações do Clube</span>
-        <h2>ÚLTIMAS <span class="serif">NOTÍCIAS</span></h2>
+        <div>
+          <span class="micro">Destaques</span>
+          <h2>ÚLTIMAS <span class="serif">NOTÍCIAS</span></h2>
+        </div>
+        <a href="noticias.html" class="btn btn-outline">Ver Todas →</a>
       </div>
-      <div class="cards-grid" id="newsGrid"></div>
-    </div>
-  </section>
-
-  <!-- Elenco -->
-  <section id="elenco" class="section">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="micro">Temporada 2027</span>
-        <h2>ELENCO <span class="serif">PROFISSIONAL</span></h2>
-      </div>
-      <div class="players-grid" id="playersGrid"></div>
-    </div>
-  </section>
-
-  <!-- Museu -->
-  <section id="museu" class="section section-alt">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="micro">Sala de Troféus &amp; Acervo</span>
-        <h2>MUSEU <span class="serif">ALVINEGRO</span></h2>
-      </div>
-      <div class="museum-grid" id="museumGrid"></div>
-    </div>
-  </section>
-
-  <!-- Links -->
-  <section id="links" class="section">
-    <div class="container links-wrap">
-      <div class="section-head reveal">
-        <span class="micro">Canais Oficiais</span>
-        <h2>LINKS <span class="serif">DO CLUBE</span></h2>
-      </div>
-      <div class="links-list" id="linksList"></div>
+      <div class="cards-grid" id="newsGrid" data-limit="3"></div>
     </div>
   </section>
 
@@ -116,7 +132,10 @@
         <img src="./assets/img/escudo-gesj.png" alt="G.E. São José" />
         <span>Grêmio Esportivo São José • Since 1967</span>
       </div>
-      <span class="micro">Tudo é Alvinegro</span>
+      <div class="footer-right">
+        <a href="https://instagram.com/ge.saojose" target="_blank" rel="noopener" class="footer-link">@ge.saojose</a>
+        <a href="termos.html" class="footer-link">Termos &amp; Sobre o Projeto</a>
+      </div>
     </div>
   </footer>
 

@@ -1,5 +1,26 @@
 [
-  { "label": "Instagram Oficial", "sub": "@gesaojose (10K+)", "url": "https://instagram.com" },
-  { "label": "Tabela CBS Brasileiro", "sub": "Acompanhe a classificação", "url": "https://rauldesigner.com.br/cbstabelabrasileiro" },
-  { "label": "Série B 2027 • PES 21", "sub": "Episódios & Resultados", "url": "#" }
+  {
+    "label": "Instagram Oficial",
+    "sub": "@ge.saojose • Acompanhe o dia a dia do clube",
+    "url": "https://instagram.com/ge.saojose",
+    "external": true
+  },
+  {
+    "label": "Comunidade WhatsApp / Discord",
+    "sub": "Grupo oficial da torcida alvinegra (Em breve)",
+    "url": "./em-construcao.html?canal=Comunidade+WhatsApp+%2F+Discord",
+    "external": false
+  },
+  {
+    "label": "Zeca TV",
+    "sub": "Bastidores, gols e transmissões oficiais (Em breve)",
+    "url": "./em-construcao.html?canal=Zeca+TV",
+    "external": false
+  },
+  {
+    "label": "Série B 2027 • Temporada PES 21",
+    "sub": "Calendário, jogos e cobertura completa (Em breve)",
+    "url": "./em-construcao.html?canal=S%C3%A9rie+B+2027",
+    "external": false
+  }
 ]
