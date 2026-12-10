@@ -1,0 +1,26 @@
+[
+  {
+    "id": "n1",
+    "date": "2026-12-10",
+    "tag": "INSTITUCIONAL",
+    "title": "Grêmio Esportivo São José apresenta nova identidade visual para a Série B",
+    "summary": "Após o título da Série C 2026, o Alvinegro revela o escudo modernizado mantendo as raízes de 1967.",
+    "image": "./assets/img/hero-2026.jpg"
+  },
+  {
+    "id": "n2",
+    "date": "2026-12-05",
+    "tag": "ELENCO",
+    "title": "E. Ribeiro é o novo reforço do meio-campo alvinegro",
+    "summary": "Experiência e qualidade técnica chegam para comandar a criação da equipe na temporada 2027.",
+    "image": "./assets/img/museu-1999.jpg"
+  },
+  {
+    "id": "n3",
+    "date": "2026-11-28",
+    "tag": "TORCIDA",
+    "title": "Somos 10K no Instagram! Obrigado, nação alvinegra",
+    "summary": "Marca histórica alcançada na véspera da estreia na Série B do Campeonato Brasileiro.",
+    "image": "./assets/img/museu-1990.jpg"
+  }
+]

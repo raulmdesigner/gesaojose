@@ -1,0 +1,26 @@
+[
+  {
+    "year": "1988",
+    "title": "Campeão Paulista",
+    "desc": "Campanha histórica derrubando os favoritos da capital.",
+    "image": "./assets/img/museu-1988.jpg"
+  },
+  {
+    "year": "1990",
+    "title": "Campeão Brasileiro Série C",
+    "desc": "Primeiro título nacional e acesso à Série B de 1991.",
+    "image": "./assets/img/museu-1990.jpg"
+  },
+  {
+    "year": "1999",
+    "title": "Bicampeão Paulista",
+    "desc": "O auge da era Seu Zeca sob refletores e estádio lotado.",
+    "image": "./assets/img/museu-1999.jpg"
+  },
+  {
+    "year": "2026",
+    "title": "Campeão Brasileiro Série C",
+    "desc": "A retomada histórica rumo à Série B 2027.",
+    "image": "./assets/img/hero-2026.jpg"
+  }
+]

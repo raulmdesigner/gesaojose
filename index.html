@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grêmio Esportivo São José — Since 1967</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <a href="#inicio" class="nav-brand">
+      <img src="./assets/img/escudo-gesj.png" alt="Escudo G.E. São José" />
+      <span>G.E. SÃO JOSÉ</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#historia">História</a>
+      <a href="#noticias">Notícias</a>
+      <a href="#elenco">Elenco</a>
+      <a href="#museu">Museu</a>
+      <a href="#links">Links</a>
+    </nav>
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menu">☰</button>
+  </header>
+
+  <!-- Hero -->
+  <section id="inicio" class="hero">
+    <img src="./assets/img/hero-2026.jpg" alt="Elenco Campeão 2026" class="hero-bg" />
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <div class="hero-kicker reveal">Since 1967 • Tudo é Alvinegro</div>
+      <h1 class="hero-title reveal">
+        GRÊMIO ESPORTIVO
+        <span class="serif">SÃO JOSÉ</span>
+      </h1>
+      <p class="hero-sub reveal">
+        Bicampeão Paulista (1988 • 1999) e Bicampeão Brasileiro da Série C (1990 • 2026). A história continua na Série B 2027.
+      </p>
+      <div class="hero-actions reveal">
+        <a href="#historia" class="btn btn-white">Conheça Nossa História</a>
+        <a href="#noticias" class="btn btn-outline">Últimas Notícias</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- História -->
+  <section id="historia" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="micro">1967 — 2027</span>
+        <h2>CONHEÇA NOSSA <span class="serif">HISTÓRIA</span></h2>
+      </div>
+      <div class="timeline-grid">
+        <article class="tl-item reveal"><span class="tl-year">1967</span><h3>Fundação</h3><p>Nasce o Alvinegro na várzea operária de São José.</p></article>
+        <article class="tl-item reveal"><span class="tl-year">1988</span><h3>Campeão Paulista</h3><p>O interior cala a capital e conquista seu 1º estadual.</p></article>
+        <article class="tl-item reveal"><span class="tl-year">1990</span><h3>Campeão Série C</h3><p>Primeiro título nacional e acesso à Série B de 1991.</p></article>
+        <article class="tl-item reveal"><span class="tl-year">1999</span><h3>Bicampeão Paulista</h3><p>O auge da era Seu Zeca, o presidente que virou mascote.</p></article>
+        <article class="tl-item reveal"><span class="tl-year">2010–16</span><h3>Resistência</h3><p>Anos difíceis superados pela força da arquibancada.</p></article>
+        <article class="tl-item highlight reveal"><span class="tl-year">2026</span><h3>Campeão Série C</h3><p>Retomada histórica rumo à Série B 2027.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notícias -->
+  <section id="noticias" class="section section-alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="micro">Atualizações do Clube</span>
+        <h2>ÚLTIMAS <span class="serif">NOTÍCIAS</span></h2>
+      </div>
+      <div class="cards-grid" id="newsGrid"></div>
+    </div>
+  </section>
+
+  <!-- Elenco -->
+  <section id="elenco" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="micro">Temporada 2027</span>
+        <h2>ELENCO <span class="serif">PROFISSIONAL</span></h2>
+      </div>
+      <div class="players-grid" id="playersGrid"></div>
+    </div>
+  </section>
+
+  <!-- Museu -->
+  <section id="museu" class="section section-alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="micro">Sala de Troféus &amp; Acervo</span>
+        <h2>MUSEU <span class="serif">ALVINEGRO</span></h2>
+      </div>
+      <div class="museum-grid" id="museumGrid"></div>
+    </div>
+  </section>
+
+  <!-- Links -->
+  <section id="links" class="section">
+    <div class="container links-wrap">
+      <div class="section-head reveal">
+        <span class="micro">Canais Oficiais</span>
+        <h2>LINKS <span class="serif">DO CLUBE</span></h2>
+      </div>
+      <div class="links-list" id="linksList"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <img src="./assets/img/escudo-gesj.png" alt="G.E. São José" />
+        <span>Grêmio Esportivo São José • Since 1967</span>
+      </div>
+      <span class="micro">Tudo é Alvinegro</span>
+    </div>
+  </footer>
+
+  <script src="./js/main.js"></script>
+</body>
+</html>

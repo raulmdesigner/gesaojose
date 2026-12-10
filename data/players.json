@@ -1,0 +1,7 @@
+[
+  { "number": 1,  "name": "Gabriel Silva",   "pos": "GOL", "role": "Goleiro" },
+  { "number": 4,  "name": "Matheus Rocha",   "pos": "ZAG", "role": "Zagueiro" },
+  { "number": 10, "name": "E. Ribeiro",      "pos": "MEI", "role": "Meio-Campo" },
+  { "number": 20, "name": "Lucas Lima",      "pos": "MEI", "role": "Meio-Campo" },
+  { "number": 9,  "name": "R. Navarro",      "pos": "ATA", "role": "Atacante" }
+]
