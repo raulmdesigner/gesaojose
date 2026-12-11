@@ -4,37 +4,57 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gerenciar GESJ — Painel Administrativo</title>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
   <style>
-    .adm-box { max-width: 1080px; margin: 108px auto 80px; padding: 0 24px; }
+    .adm-box { max-width: 1120px; margin: 108px auto 80px; padding: 0 24px; }
     .adm-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
     .adm-tab {
-      padding: 10px 18px; background: #111115; border: 1px solid rgba(255,255,255,0.16);
-      color: #a1a1aa; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
+      padding: 10px 16px; background: #111115; border: 1px solid rgba(255,255,255,0.16);
+      color: #a1a1aa; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
     }
     .adm-tab.active { background: #ffffff; color: #060606; border-color: #ffffff; }
+    .adm-badge {
+      display: inline-block; margin-left: 6px; padding: 1px 6px; font-size: 10px;
+      background: #ef4444; color: #fff; border-radius: 2px;
+    }
     .adm-panel { display: none; }
     .adm-panel.active { display: block; }
     .adm-card { background: #111115; border: 1px solid rgba(255,255,255,0.16); padding: 28px; margin-bottom: 24px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 24px; }
     .stat-box { background: #09090b; border: 1px solid rgba(255,255,255,0.14); padding: 20px; }
     .stat-box strong { font-family: 'Anton', sans-serif; font-size: 46px; display: block; line-height: 1; margin-top: 8px; }
     .adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .adm-checks { display: flex; gap: 20px; flex-wrap: wrap; margin: 12px 0 18px; }
+    .adm-checks label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #e4e4e7; cursor: pointer; }
     .adm-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
     .adm-field label { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #a1a1aa; }
-    .adm-field input, .adm-field select, .adm-field textarea {
+    .adm-field input[type="text"],
+    .adm-field input[type="email"],
+    .adm-field input[type="password"],
+    .adm-field input[type="number"],
+    .adm-field input[type="date"],
+    .adm-field input[type="file"],
+    .adm-field select,
+    .adm-field textarea {
       padding: 11px 12px; background: #060606; border: 1px solid rgba(255,255,255,0.2);
-      color: #fff; font-family: inherit; font-size: 14px;
+      color: #fff; font-family: inherit; font-size: 14px; width: 100%;
     }
     .adm-list { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
     .adm-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap;
       padding: 14px 16px; background: #09090b; border: 1px solid rgba(255,255,255,0.14);
     }
-    .adm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .adm-row.unread { border-left: 3px solid #ffffff; background: #141419; }
+    .adm-actions { display: flex; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
     .btn-xs { padding: 7px 12px; font-size: 11px; }
-    @media (max-width: 720px) { .adm-grid { grid-template-columns: 1fr; } }
+    .adm-msg-body { margin-top: 8px; color: #d4d4d8; font-size: 14px; line-height: 1.5; white-space: pre-line; max-width: 720px; }
+    .adm-hint { font-size: 12px; color: #a1a1aa; margin-top: 4px; }
+    @media (max-width: 720px) {
+      .adm-box { margin-top: 86px; padding: 0 14px; }
+      .adm-card { padding: 18px; }
+      .adm-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -52,7 +72,7 @@
   <main class="adm-box">
     <div id="configWarn" class="adm-card" style="display:none;">
       <h2 style="font-family:'Anton',sans-serif; font-size:32px; margin-bottom:10px;">CONECTAR SUPABASE</h2>
-      <p style="color:#d4d4d8;">Preencha <code>GESJ_SUPABASE_URL</code> e <code>GESJ_SUPABASE_ANON_KEY</code> em <code>js/supabase-config.js</code>.</p>
+      <p style="color:#d4d4d8;">Preencha <code>GESJ_SUPABASE_URL</code> e <code>GESJ_SUPABASE_ANON_KEY</code> em <code>js/supabase-config.js</code> e execute o script <code>supabase-setup-v3.sql</code> no SQL Editor do Supabase.</p>
     </div>
 
     <!-- Login -->
@@ -74,7 +94,10 @@
         <button type="button" class="adm-tab" data-adm-tab="match">Próximo Jogo</button>
         <button type="button" class="adm-tab" data-adm-tab="news">Notícias</button>
         <button type="button" class="adm-tab" data-adm-tab="players">Elenco</button>
-        <button type="button" class="adm-tab" data-adm-tab="site">Site &amp; Cores</button>
+        <button type="button" class="adm-tab" data-adm-tab="site">Site &amp; Visual</button>
+        <button type="button" class="adm-tab" data-adm-tab="sections">Faixas (Home)</button>
+        <button type="button" class="adm-tab" data-adm-tab="contact">Contato</button>
+        <button type="button" class="adm-tab" data-adm-tab="messages" id="tabMessages">Mensagens</button>
       </div>
 
       <!-- TAB 1: ESTATÍSTICAS -->
@@ -84,10 +107,11 @@
           <div class="stat-box"><span class="micro">Visitas Hoje</span><strong id="stTodayVisits">0</strong></div>
           <div class="stat-box"><span class="micro">Notícias Ativas</span><strong id="stPubNews">0</strong></div>
           <div class="stat-box"><span class="micro">Jogadores Ativos</span><strong id="stActivePlayers">0</strong></div>
+          <div class="stat-box"><span class="micro">Mensagens Novas</span><strong id="stUnreadMsgs">0</strong></div>
         </div>
         <div class="adm-card">
-          <span class="micro">Resumo</span>
-          <p style="color:#d4d4d8; margin-top:10px;">Todas as alterações feitas aqui em Notícias, Elenco, Próximo Jogo e Visual do Site refletem em tempo real para os visitantes de <code>gesaojose.rauldesigner.com.br</code>.</p>
+          <span class="micro">Resumo do Painel</span>
+          <p style="color:#d4d4d8; margin-top:10px;">Todas as alterações feitas aqui em Próximo Jogo, Notícias, Elenco, Visual da Landing Page, Faixas Extras e Contato são refletidas imediatamente em <code>gesaojose.rauldesigner.com.br</code>.</p>
         </div>
       </section>
 
@@ -96,17 +120,20 @@
         <div class="adm-card">
           <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:18px;">BARRA DO PRÓXIMO JOGO</h2>
           <form id="matchForm">
-            <div class="adm-field">
+            <div class="adm-checks">
               <label><input type="checkbox" id="mEnabled" /> Exibir barra na Landing Page</label>
             </div>
             <div class="adm-grid">
               <div class="adm-field"><label>Competição / Rodada</label><input type="text" id="mComp" /></div>
               <div class="adm-field"><label>Data &amp; Hora</label><input type="text" id="mDate" /></div>
               <div class="adm-field"><label>Estádio / Local</label><input type="text" id="mVenue" /></div>
-              <div class="adm-field"><label>Mando de Campo</label>
-                <select id="mHomeAway"><option value="CASA">CASA</option><option value="FORA">FORA</option></select>
+              <div class="adm-field">
+                <label>Mando de Campo</label>
+                <select id="mHomeAway"><option value="CASA">CASA (São José à esquerda)</option><option value="FORA">FORA (Adversário à esquerda)</option></select>
+                <span class="adm-hint">Quando FORA, a barra inverte automaticamente colocando o adversário na esquerda e o São José na direita.</span>
               </div>
-              <div class="adm-field"><label>Status da Partida</label>
+              <div class="adm-field">
+                <label>Status da Partida</label>
                 <select id="mStatus">
                   <option value="upcoming">Vai acontecer (Próximo Jogo)</option>
                   <option value="live">Ao Vivo</option>
@@ -118,10 +145,12 @@
               <div class="adm-field"><label>Placar Adversário</label><input type="number" id="mOppScore" min="0" /></div>
               <div class="adm-field"><label>Upload Logo do Adversário</label><input type="file" id="mOppFile" accept="image/*" /></div>
               <div class="adm-field"><label>URL Logo Adversário</label><input type="text" id="mOppLogo" /></div>
+              <div class="adm-field"><label>Upload Foto do Jogo (Modal Detalhes)</label><input type="file" id="mImgFile" accept="image/*" /></div>
+              <div class="adm-field"><label>URL Foto do Jogo (Modal Detalhes)</label><input type="text" id="mImage" placeholder="./assets/img/hero-2026.jpg" /></div>
             </div>
             <div class="adm-field"><label>Texto de "Mais Detalhes"</label><textarea id="mDetails" rows="3"></textarea></div>
             <button type="submit" class="btn btn-white">Salvar Próximo Jogo</button>
-            <span id="mSavedMsg" style="margin-left:14px; color:#86efac; font-size:13px;"></span>
+            <span id="mSavedMsg" style="margin-left:14px; font-size:13px;"></span>
           </form>
         </div>
       </section>
@@ -143,9 +172,10 @@
             <div class="adm-field"><label>URL da Imagem (opcional)</label><input type="text" id="newsImgUrl" placeholder="./assets/img/hero-2026.jpg" /></div>
             <div class="adm-field"><label>Resumo</label><textarea id="newsSummary" rows="2" required></textarea></div>
             <div class="adm-field"><label>Texto Completo</label><textarea id="newsBody" rows="4"></textarea></div>
-            <div style="display:flex; gap:10px;">
+            <div style="display:flex; gap:10px; align-items:center;">
               <button type="submit" class="btn btn-white">Salvar Notícia</button>
               <button type="button" id="btnCancelNews" class="btn btn-outline">Limpar</button>
+              <span id="newsSavedMsg" style="font-size:13px;"></span>
             </div>
           </form>
           <div class="adm-list" id="admNewsList"></div>
@@ -164,38 +194,144 @@
               <div class="adm-field"><label>Setor</label>
                 <select id="pPos"><option value="GOL">GOL</option><option value="ZAG">ZAG</option><option value="MEI">MEI</option><option value="ATA">ATA</option></select>
               </div>
-              <div class="adm-field"><label>Função (ex: Meio-Campo)</label><input type="text" id="pRole" required /></div>
+              <div class="adm-field"><label>Função (ex: Goleiro, Lateral, Volante, Ponta)</label><input type="text" id="pRole" required /></div>
               <div class="adm-field"><label>Idade</label><input type="number" id="pAge" /></div>
               <div class="adm-field"><label>Pé Dominante</label><input type="text" id="pFoot" value="Direito" /></div>
               <div class="adm-field"><label>Upload Foto do Jogador</label><input type="file" id="pFile" accept="image/*" /></div>
               <div class="adm-field"><label>URL da Foto (opcional)</label><input type="text" id="pPhotoUrl" /></div>
             </div>
-            <div style="display:flex; gap:10px;">
+            <div style="display:flex; gap:10px; align-items:center;">
               <button type="submit" class="btn btn-white">Salvar Jogador</button>
               <button type="button" id="btnCancelPlayer" class="btn btn-outline">Limpar</button>
+              <span id="playerSavedMsg" style="font-size:13px;"></span>
             </div>
           </form>
           <div class="adm-list" id="admPlayersList"></div>
         </div>
       </section>
 
-      <!-- TAB 5: SITE & CORES -->
+      <!-- TAB 5: SITE & VISUAL -->
       <section class="adm-panel" id="panel-site">
         <div class="adm-card">
-          <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:18px;">TEXTOS, CORES &amp; ANIMAÇÕES</h2>
+          <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:18px;">LANDING PAGE, TIPOGRAFIA, CORES &amp; EFEITOS</h2>
           <form id="siteForm">
             <div class="adm-grid">
               <div class="adm-field"><label>Kicker (Acima do Título)</label><input type="text" id="sKicker" /></div>
               <div class="adm-field"><label>Pré-título (Menor)</label><input type="text" id="sPretitle" /></div>
               <div class="adm-field"><label>Título Principal (Gigante)</label><input type="text" id="sTitle" /></div>
+              <div class="adm-field">
+                <label>Fonte do Título Principal</label>
+                <select id="sHeroFont">
+                  <option value="Anton">Anton (Impacto Alvinegro)</option>
+                  <option value="Barlow Condensed">Barlow Condensed (Esportiva)</option>
+                  <option value="Cormorant Garamond">Cormorant Garamond (Clássica Editorial)</option>
+                  <option value="Inter">Inter (Moderna Limpa)</option>
+                </select>
+              </div>
+              <div class="adm-field">
+                <label>Tamanho do Título: <span id="sScaleVal">100%</span></label>
+                <input type="range" id="sHeroScale" min="60" max="140" value="100" />
+              </div>
+              <div class="adm-field">
+                <label>Estilo da Tipografia</label>
+                <div class="adm-checks" style="margin:6px 0 0;">
+                  <label><input type="checkbox" id="sHeroBold" /> Negrito (Bold)</label>
+                  <label><input type="checkbox" id="sHeroItalic" /> Itálico (Italic)</label>
+                </div>
+              </div>
               <div class="adm-field"><label>Cor de Fundo (HEX)</label><input type="color" id="sBgColor" style="height:44px;" /></div>
               <div class="adm-field"><label>Cor do Texto (HEX)</label><input type="color" id="sTextColor" style="height:44px;" /></div>
-              <div class="adm-field"><label><input type="checkbox" id="sAnim" /> Ativar animações ao rolar</label></div>
             </div>
-            <div class="adm-field"><label>Texto da Faixa (Marquee — separe com •)</label><input type="text" id="sMarquee" /></div>
-            <button type="submit" class="btn btn-white">Salvar Configurações do Site</button>
-            <span id="sSavedMsg" style="margin-left:14px; color:#86efac; font-size:13px;"></span>
+            <div class="adm-checks">
+              <label><input type="checkbox" id="sMarqueeEnabled" /> Exibir faixa letreiro (Marquee)</label>
+              <label><input type="checkbox" id="sEffects" /> Ativar efeitos visuais e animações ao rolar</label>
+            </div>
+            <div class="adm-field"><label>Texto da Faixa Letreiro (separe com •)</label><input type="text" id="sMarquee" /></div>
+            <button type="submit" class="btn btn-white">Salvar Visual do Site</button>
+            <span id="sSavedMsg" style="margin-left:14px; font-size:13px;"></span>
           </form>
+        </div>
+      </section>
+
+      <!-- TAB 6: FAIXAS CUSTOMIZADAS DA HOME -->
+      <section class="adm-panel" id="panel-sections">
+        <div class="adm-card">
+          <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:10px;">FAIXAS EXTRAS DA LANDING PAGE</h2>
+          <p style="color:#a1a1aa; font-size:14px; margin-bottom:18px;">Adicione novas faixas na página inicial com texto, botão, imagem ou destaque de uma notícia específica.</p>
+          <form id="sectionForm">
+            <input type="hidden" id="secId" />
+            <div class="adm-checks">
+              <label><input type="checkbox" id="secEnabled" checked /> Exibir esta faixa na Home</label>
+            </div>
+            <div class="adm-grid">
+              <div class="adm-field"><label>Kicker / Subtítulo Curto</label><input type="text" id="secKicker" placeholder="Ex: DESTAQUE • TEMPORADA 2027" /></div>
+              <div class="adm-field"><label>Título da Faixa *</label><input type="text" id="secTitle" placeholder="Ex: NOVA CAMISA ALVINEGRA" required /></div>
+              <div class="adm-field"><label>Ordem de Exibição</label><input type="number" id="secOrder" value="1" min="1" /></div>
+              <div class="adm-field">
+                <label>Estilo Visual</label>
+                <select id="secStyle">
+                  <option value="dark">Escuro (Preto Alvinegro)</option>
+                  <option value="light">Claro (Contraste Branco)</option>
+                </select>
+              </div>
+              <div class="adm-field"><label>Texto do Botão (opcional)</label><input type="text" id="secBtnText" placeholder="Ex: Saiba Mais →" /></div>
+              <div class="adm-field"><label>Link do Botão (opcional)</label><input type="text" id="secBtnUrl" placeholder="./noticias ou https://..." /></div>
+              <div class="adm-field"><label>Upload Imagem da Faixa</label><input type="file" id="secFile" accept="image/*" /></div>
+              <div class="adm-field"><label>URL da Imagem (opcional)</label><input type="text" id="secImgUrl" placeholder="./assets/img/hero-2026.jpg" /></div>
+            </div>
+            <div class="adm-field">
+              <label>Ou Vincular a uma Notícia Específica (preenche link/imagem automaticamente se vazio)</label>
+              <select id="secNewsLink"><option value="">— Nenhuma notícia vinculada —</option></select>
+            </div>
+            <div class="adm-field"><label>Texto / Descrição da Faixa</label><textarea id="secBody" rows="3" placeholder="Conteúdo exibido nesta faixa da Landing Page..."></textarea></div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <button type="submit" class="btn btn-white">Salvar Faixa</button>
+              <button type="button" id="btnCancelSec" class="btn btn-outline">Limpar</button>
+              <span id="secSavedMsg" style="font-size:13px;"></span>
+            </div>
+          </form>
+          <div class="adm-list" id="admSectionsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: CONTATO -->
+      <section class="adm-panel" id="panel-contact">
+        <div class="adm-card">
+          <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:18px;">CONFIGURAR PÁGINA "ENTRE EM CONTATO"</h2>
+          <form id="contactCfgForm">
+            <div class="adm-grid">
+              <div class="adm-field">
+                <label><input type="checkbox" id="cWaOn" /> Habilitar WhatsApp</label>
+                <input type="text" id="cWaVal" placeholder="Ex: +55 11 99999-9999" />
+              </div>
+              <div class="adm-field">
+                <label><input type="checkbox" id="cEmOn" /> Habilitar E-mail</label>
+                <input type="text" id="cEmVal" placeholder="contato@gesaojose.com.br" />
+              </div>
+              <div class="adm-field">
+                <label><input type="checkbox" id="cChOn" /> Habilitar Canal do WhatsApp</label>
+                <input type="text" id="cChVal" placeholder="https://whatsapp.com/channel/..." />
+              </div>
+              <div class="adm-field">
+                <label><input type="checkbox" id="cIgOn" /> Habilitar Instagram</label>
+                <input type="text" id="cIgVal" placeholder="https://instagram.com/ge.saojose" />
+              </div>
+            </div>
+            <div class="adm-checks">
+              <label><input type="checkbox" id="cFormOn" /> Habilitar envio de mensagens pelo formulário do site</label>
+            </div>
+            <button type="submit" class="btn btn-white">Salvar Configurações de Contato</button>
+            <span id="cSavedMsg" style="margin-left:14px; font-size:13px;"></span>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 8: MENSAGENS RECEBIDAS -->
+      <section class="adm-panel" id="panel-messages">
+        <div class="adm-card">
+          <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:10px;">MENSAGENS RECEBIDAS PELO SITE</h2>
+          <p style="color:#a1a1aa; font-size:14px; margin-bottom:18px;">Mensagens enviadas pelos torcedores e parceiros na página <code>/contato</code>.</p>
+          <div class="adm-list" id="admMessagesList"></div>
         </div>
       </section>
     </div>
@@ -214,6 +350,16 @@
       }
       const sb = window.supabase.createClient(url, key);
 
+      function esc(s) {
+        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function showStatus(el, msg, isErr) {
+        el.style.color = isErr ? "#fca5a5" : "#86efac";
+        el.textContent = msg;
+        if (!isErr) setTimeout(() => { el.textContent = ""; }, 2800);
+      }
+
       document.querySelectorAll(".adm-tab").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".adm-tab").forEach((b) => b.classList.remove("active"));
@@ -221,6 +367,10 @@
           btn.classList.add("active");
           document.getElementById("panel-" + btn.dataset.admTab).classList.add("active");
         });
+      });
+
+      sHeroScale.addEventListener("input", () => {
+        sScaleVal.textContent = sHeroScale.value + "%";
       });
 
       async function uploadMedia(file, folder) {
@@ -233,21 +383,38 @@
       }
 
       async function refreshDashboard() {
-        const [{ data: news }, { data: players }, { data: cfgRows }, { data: visits }] = await Promise.all([
+        const [
+          { data: news },
+          { data: players },
+          { data: cfgRows },
+          { data: visits },
+          { data: sections },
+          { data: messages }
+        ] = await Promise.all([
           sb.from("gesj_news").select("*").order("date", { ascending: false }),
           sb.from("gesj_players").select("*").order("number", { ascending: true }),
           sb.from("gesj_settings").select("*").eq("id", 1),
-          sb.from("gesj_visits").select("visited_at")
+          sb.from("gesj_visits").select("visited_at"),
+          sb.from("gesj_sections").select("*").order("sort_order", { ascending: true }),
+          sb.from("gesj_messages").select("*").order("created_at", { ascending: false })
         ]);
+
+        const allNews = news || [];
+        const allPlayers = players || [];
+        const allSections = sections || [];
+        const allMessages = messages || [];
+        const unreadCount = allMessages.filter((m) => !m.is_read).length;
 
         // Stats
         const todayStr = new Date().toISOString().slice(0, 10);
         document.getElementById("stTotalVisits").textContent = (visits || []).length;
-        document.getElementById("stTodayVisits").textContent = (visits || []).filter(v => (v.visited_at || "").startsWith(todayStr)).length;
-        document.getElementById("stPubNews").textContent = (news || []).filter(n => n.status === "published").length;
-        document.getElementById("stActivePlayers").textContent = (players || []).filter(p => p.status !== "archived").length;
+        document.getElementById("stTodayVisits").textContent = (visits || []).filter((v) => (v.visited_at || "").startsWith(todayStr)).length;
+        document.getElementById("stPubNews").textContent = allNews.filter((n) => n.status === "published").length;
+        document.getElementById("stActivePlayers").textContent = allPlayers.filter((p) => p.status !== "archived").length;
+        document.getElementById("stUnreadMsgs").textContent = unreadCount;
+        tabMessages.innerHTML = unreadCount > 0 ? `Mensagens <span class="adm-badge">${unreadCount}</span>` : "Mensagens";
 
-        // Settings + Match
+        // Settings + Match + Contact
         const cfg = (cfgRows && cfgRows[0]) || {};
         mEnabled.checked = cfg.match_enabled !== false;
         mComp.value = cfg.match_competition || "";
@@ -257,6 +424,7 @@
         mStatus.value = cfg.match_status || "upcoming";
         mOppName.value = cfg.match_opponent_name || "";
         mOppLogo.value = cfg.match_opponent_logo || "";
+        mImage.value = cfg.match_image || "./assets/img/hero-2026.jpg";
         mGesjScore.value = cfg.match_gesj_score ?? 0;
         mOppScore.value = cfg.match_opp_score ?? 0;
         mDetails.value = cfg.match_details || "";
@@ -264,41 +432,115 @@
         sKicker.value = cfg.hero_kicker || "";
         sPretitle.value = cfg.hero_pretitle || "";
         sTitle.value = cfg.hero_title || "";
+        sHeroFont.value = cfg.hero_font || "Anton";
+        sHeroScale.value = cfg.hero_title_scale || 100;
+        sScaleVal.textContent = sHeroScale.value + "%";
+        sHeroBold.checked = cfg.hero_bold !== false;
+        sHeroItalic.checked = Boolean(cfg.hero_italic);
         sBgColor.value = cfg.bg_color || "#060606";
         sTextColor.value = cfg.text_color || "#ffffff";
-        sAnim.checked = cfg.animations_enabled !== false;
+        sMarqueeEnabled.checked = cfg.marquee_enabled !== false;
+        sEffects.checked = cfg.effects_enabled !== false && cfg.animations_enabled !== false;
         sMarquee.value = cfg.marquee_text || "";
 
-        // News list
-        window._gesjNews = news || [];
-        document.getElementById("admNewsList").innerHTML = window._gesjNews.map(n => `
+        cWaOn.checked = cfg.contact_whatsapp_enabled !== false;
+        cWaVal.value = cfg.contact_whatsapp || "";
+        cEmOn.checked = cfg.contact_email_enabled !== false;
+        cEmVal.value = cfg.contact_email || "contato@gesaojose.com.br";
+        cChOn.checked = cfg.contact_channel_enabled !== false;
+        cChVal.value = cfg.contact_channel_url || "";
+        cIgOn.checked = cfg.contact_instagram_enabled !== false;
+        cIgVal.value = cfg.contact_instagram || "https://instagram.com/ge.saojose";
+        cFormOn.checked = cfg.contact_form_enabled !== false;
+
+        // News list + dropdown for Sections
+        window._gesjNews = allNews;
+        secNewsLink.innerHTML =
+          `<option value="">— Nenhuma notícia vinculada —</option>` +
+          allNews.map((n) => `<option value="${n.id}">${esc(n.date)} — ${esc(n.title)}</option>`).join("");
+
+        document.getElementById("admNewsList").innerHTML = allNews
+          .map(
+            (n) => `
           <div class="adm-row">
-            <div><strong>${n.title}</strong><br/><small style="color:#a1a1aa;">${n.tag} • ${n.date} • ${n.status}</small></div>
+            <div><strong>${esc(n.title)}</strong><br/><small style="color:#a1a1aa;">${esc(n.tag)} • ${esc(n.date)} • ${esc(n.status)}</small></div>
             <div class="adm-actions">
               <button class="btn btn-outline btn-xs" onclick="editNews(${n.id})">Editar</button>
-              <button class="btn btn-outline btn-xs" onclick="toggleNews(${n.id}, '${n.status}')">${n.status === 'published' ? 'Arquivar' : 'Publicar'}</button>
+              <button class="btn btn-outline btn-xs" onclick="toggleNews(${n.id}, '${esc(n.status)}')">${n.status === "published" ? "Arquivar" : "Publicar"}</button>
               <button class="btn btn-outline btn-xs" onclick="delNews(${n.id})">Apagar</button>
             </div>
-          </div>`).join("");
+          </div>`
+          )
+          .join("");
 
         // Players list
-        window._gesjPlayers = players || [];
-        document.getElementById("admPlayersList").innerHTML = window._gesjPlayers.map(p => `
+        window._gesjPlayers = allPlayers;
+        document.getElementById("admPlayersList").innerHTML = allPlayers
+          .map(
+            (p) => `
           <div class="adm-row">
-            <div><strong>#${p.number} ${p.name}</strong><br/><small style="color:#a1a1aa;">${p.pos} • ${p.role} • ${p.status || 'active'}</small></div>
+            <div><strong>#${esc(p.number)} ${esc(p.name)}</strong><br/><small style="color:#a1a1aa;">${esc(p.pos)} • ${esc(p.role)} • ${esc(p.status || "active")}</small></div>
             <div class="adm-actions">
               <button class="btn btn-outline btn-xs" onclick="editPlayer(${p.id})">Editar</button>
-              <button class="btn btn-outline btn-xs" onclick="togglePlayer(${p.id}, '${p.status || 'active'}')">${p.status === 'archived' ? 'Ativar' : 'Arquivar'}</button>
+              <button class="btn btn-outline btn-xs" onclick="togglePlayer(${p.id}, '${esc(p.status || "active")}')">${p.status === "archived" ? "Ativar" : "Arquivar"}</button>
               <button class="btn btn-outline btn-xs" onclick="delPlayer(${p.id})">Apagar</button>
             </div>
-          </div>`).join("");
+          </div>`
+          )
+          .join("");
+
+        // Sections list
+        window._gesjSections = allSections;
+        document.getElementById("admSectionsList").innerHTML = allSections.length
+          ? allSections
+              .map(
+                (s) => `
+            <div class="adm-row">
+              <div>
+                <strong>#${esc(s.sort_order)} — ${esc(s.title)}</strong><br/>
+                <small style="color:#a1a1aa;">Estilo: ${esc(s.style_variant)} • ${s.enabled ? "Visível" : "Oculta"}${s.featured_news_id ? " • Notícia #" + esc(s.featured_news_id) : ""}</small>
+              </div>
+              <div class="adm-actions">
+                <button class="btn btn-outline btn-xs" onclick="editSection(${s.id})">Editar</button>
+                <button class="btn btn-outline btn-xs" onclick="toggleSection(${s.id}, ${Boolean(s.enabled)})">${s.enabled ? "Ocultar" : "Exibir"}</button>
+                <button class="btn btn-outline btn-xs" onclick="delSection(${s.id})">Apagar</button>
+              </div>
+            </div>`
+              )
+              .join("")
+          : `<p style="color:#a1a1aa; font-size:14px;">Nenhuma faixa extra cadastrada ainda. Use o formulário acima para criar uma.</p>`;
+
+        // Messages list
+        window._gesjMessages = allMessages;
+        document.getElementById("admMessagesList").innerHTML = allMessages.length
+          ? allMessages
+              .map(
+                (m) => `
+            <div class="adm-row ${m.is_read ? "" : "unread"}">
+              <div>
+                <strong>${esc(m.subject)}</strong> ${m.is_read ? "" : '<span class="adm-badge">NOVA</span>'}<br/>
+                <small style="color:#a1a1aa;">
+                  De: ${esc(m.sender_name)} (${esc(m.sender_email)})${m.sender_phone ? " • Tel: " + esc(m.sender_phone) : ""} • ${new Date(m.created_at).toLocaleString("pt-BR")}
+                </small>
+                <div class="adm-msg-body">${esc(m.message)}</div>
+              </div>
+              <div class="adm-actions">
+                <button class="btn btn-outline btn-xs" onclick="toggleMsgRead(${m.id}, ${Boolean(m.is_read)})">${m.is_read ? "Marcar Não Lida" : "Marcar Lida"}</button>
+                <button class="btn btn-outline btn-xs" onclick="delMessage(${m.id})">Apagar</button>
+              </div>
+            </div>`
+              )
+              .join("")
+          : `<p style="color:#a1a1aa; font-size:14px;">Nenhuma mensagem recebida ainda.</p>`;
       }
 
+      // Row actions
       window.editNews = (id) => {
-        const n = window._gesjNews.find(x => x.id === id);
+        const n = window._gesjNews.find((x) => x.id === id);
         if (!n) return;
         newsId.value = n.id; newsTitle.value = n.title; newsTag.value = n.tag;
         newsDate.value = n.date; newsImgUrl.value = n.image; newsSummary.value = n.summary; newsBody.value = n.body || "";
+        window.scrollTo({ top: 0, behavior: "smooth" });
       };
       window.toggleNews = async (id, cur) => {
         await sb.from("gesj_news").update({ status: cur === "published" ? "archived" : "published" }).eq("id", id);
@@ -309,10 +551,11 @@
       };
 
       window.editPlayer = (id) => {
-        const p = window._gesjPlayers.find(x => x.id === id);
+        const p = window._gesjPlayers.find((x) => x.id === id);
         if (!p) return;
         playerId.value = p.id; pName.value = p.name; pNum.value = p.number; pPos.value = p.pos;
         pRole.value = p.role; pAge.value = p.age || ""; pFoot.value = p.foot || "Direito"; pPhotoUrl.value = p.photo || "";
+        window.scrollTo({ top: 0, behavior: "smooth" });
       };
       window.togglePlayer = async (id, cur) => {
         await sb.from("gesj_players").update({ status: cur === "archived" ? "active" : "archived" }).eq("id", id);
@@ -322,52 +565,167 @@
         if (confirm("Apagar jogador?")) { await sb.from("gesj_players").delete().eq("id", id); refreshDashboard(); }
       };
 
+      window.editSection = (id) => {
+        const s = window._gesjSections.find((x) => x.id === id);
+        if (!s) return;
+        secId.value = s.id; secEnabled.checked = Boolean(s.enabled); secOrder.value = s.sort_order || 1;
+        secStyle.value = s.style_variant || "dark"; secKicker.value = s.kicker || ""; secTitle.value = s.title || "";
+        secBody.value = s.body || ""; secBtnText.value = s.btn_text || ""; secBtnUrl.value = s.btn_url || "";
+        secImgUrl.value = s.image || ""; secNewsLink.value = s.featured_news_id || "";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      window.toggleSection = async (id, cur) => {
+        await sb.from("gesj_sections").update({ enabled: !cur }).eq("id", id);
+        refreshDashboard();
+      };
+      window.delSection = async (id) => {
+        if (confirm("Apagar esta faixa?")) { await sb.from("gesj_sections").delete().eq("id", id); refreshDashboard(); }
+      };
+
+      window.toggleMsgRead = async (id, cur) => {
+        await sb.from("gesj_messages").update({ is_read: !cur }).eq("id", id);
+        refreshDashboard();
+      };
+      window.delMessage = async (id) => {
+        if (confirm("Apagar mensagem?")) { await sb.from("gesj_messages").delete().eq("id", id); refreshDashboard(); }
+      };
+
+      // Forms
       matchForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        let oppLogo = mOppLogo.value.trim();
-        if (mOppFile.files[0]) oppLogo = await uploadMedia(mOppFile.files[0], "opponents");
-        await sb.from("gesj_settings").upsert({
-          id: 1, match_enabled: mEnabled.checked, match_competition: mComp.value, match_date: mDate.value,
-          match_venue: mVenue.value, match_home_away: mHomeAway.value, match_status: mStatus.value,
-          match_opponent_name: mOppName.value, match_opponent_logo: oppLogo,
-          match_gesj_score: Number(mGesjScore.value) || 0, match_opp_score: Number(mOppScore.value) || 0,
-          match_details: mDetails.value
-        });
-        mSavedMsg.textContent = "Salvo!";
-        setTimeout(() => mSavedMsg.textContent = "", 2500);
+        try {
+          let oppLogo = mOppLogo.value.trim();
+          let matchImg = mImage.value.trim() || "./assets/img/hero-2026.jpg";
+          if (mOppFile.files[0]) oppLogo = await uploadMedia(mOppFile.files[0], "opponents");
+          if (mImgFile.files[0]) matchImg = await uploadMedia(mImgFile.files[0], "matches");
+          const { error } = await sb.from("gesj_settings").upsert({
+            id: 1, match_enabled: mEnabled.checked, match_competition: mComp.value, match_date: mDate.value,
+            match_venue: mVenue.value, match_home_away: mHomeAway.value, match_status: mStatus.value,
+            match_opponent_name: mOppName.value, match_opponent_logo: oppLogo, match_image: matchImg,
+            match_gesj_score: Number(mGesjScore.value) || 0, match_opp_score: Number(mOppScore.value) || 0,
+            match_details: mDetails.value
+          });
+          if (error) throw error;
+          mOppLogo.value = oppLogo; mImage.value = matchImg;
+          showStatus(mSavedMsg, "Próximo jogo salvo com sucesso!", false);
+        } catch (err) {
+          showStatus(mSavedMsg, "Erro ao salvar: " + (err.message || err), true);
+        }
       });
 
       siteForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        await sb.from("gesj_settings").upsert({
-          id: 1, hero_kicker: sKicker.value, hero_pretitle: sPretitle.value, hero_title: sTitle.value,
-          bg_color: sBgColor.value, text_color: sTextColor.value, animations_enabled: sAnim.checked, marquee_text: sMarquee.value
-        });
-        sSavedMsg.textContent = "Salvo!";
-        setTimeout(() => sSavedMsg.textContent = "", 2500);
+        try {
+          const { error } = await sb.from("gesj_settings").upsert({
+            id: 1,
+            hero_kicker: sKicker.value,
+            hero_pretitle: sPretitle.value,
+            hero_title: sTitle.value,
+            hero_font: sHeroFont.value,
+            hero_title_scale: Number(sHeroScale.value) || 100,
+            hero_bold: sHeroBold.checked,
+            hero_italic: sHeroItalic.checked,
+            bg_color: sBgColor.value,
+            text_color: sTextColor.value,
+            marquee_enabled: sMarqueeEnabled.checked,
+            marquee_text: sMarquee.value,
+            effects_enabled: sEffects.checked,
+            animations_enabled: sEffects.checked
+          });
+          if (error) throw error;
+          showStatus(sSavedMsg, "Visual do site salvo!", false);
+        } catch (err) {
+          showStatus(sSavedMsg, "Erro ao salvar (rode o SQL v3): " + (err.message || err), true);
+        }
       });
+
+      contactCfgForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const { error } = await sb.from("gesj_settings").upsert({
+            id: 1,
+            contact_whatsapp_enabled: cWaOn.checked,
+            contact_whatsapp: cWaVal.value.trim(),
+            contact_email_enabled: cEmOn.checked,
+            contact_email: cEmVal.value.trim(),
+            contact_channel_enabled: cChOn.checked,
+            contact_channel_url: cChVal.value.trim(),
+            contact_instagram_enabled: cIgOn.checked,
+            contact_instagram: cIgVal.value.trim(),
+            contact_form_enabled: cFormOn.checked
+          });
+          if (error) throw error;
+          showStatus(cSavedMsg, "Configurações de contato salvas!", false);
+        } catch (err) {
+          showStatus(cSavedMsg, "Erro ao salvar (rode o SQL v3): " + (err.message || err), true);
+        }
+      });
+
+      sectionForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          let img = secImgUrl.value.trim();
+          if (secFile.files[0]) img = await uploadMedia(secFile.files[0], "sections");
+          const payload = {
+            sort_order: Number(secOrder.value) || 1,
+            enabled: secEnabled.checked,
+            style_variant: secStyle.value,
+            kicker: secKicker.value.trim(),
+            title: secTitle.value.trim(),
+            body: secBody.value.trim(),
+            image: img,
+            btn_text: secBtnText.value.trim(),
+            btn_url: secBtnUrl.value.trim(),
+            featured_news_id: secNewsLink.value ? Number(secNewsLink.value) : null
+          };
+          const res = secId.value
+            ? await sb.from("gesj_sections").update(payload).eq("id", Number(secId.value))
+            : await sb.from("gesj_sections").insert(payload);
+          if (res.error) throw res.error;
+          sectionForm.reset(); secId.value = ""; secEnabled.checked = true; secOrder.value = 1;
+          showStatus(secSavedMsg, "Faixa salva!", false);
+          refreshDashboard();
+        } catch (err) {
+          showStatus(secSavedMsg, "Erro (rode o SQL v3): " + (err.message || err), true);
+        }
+      });
+      btnCancelSec.addEventListener("click", () => { sectionForm.reset(); secId.value = ""; secEnabled.checked = true; secOrder.value = 1; });
 
       newsForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        let img = newsImgUrl.value.trim() || "./assets/img/hero-2026.jpg";
-        if (newsFile.files[0]) img = await uploadMedia(newsFile.files[0], "news");
-        const payload = { title: newsTitle.value, tag: newsTag.value, date: newsDate.value, image: img, summary: newsSummary.value, body: newsBody.value, status: "published" };
-        if (newsId.value) await sb.from("gesj_news").update(payload).eq("id", Number(newsId.value));
-        else await sb.from("gesj_news").insert(payload);
-        e.target.reset(); newsId.value = "";
-        refreshDashboard();
+        try {
+          let img = newsImgUrl.value.trim() || "./assets/img/hero-2026.jpg";
+          if (newsFile.files[0]) img = await uploadMedia(newsFile.files[0], "news");
+          const payload = { title: newsTitle.value, tag: newsTag.value, date: newsDate.value, image: img, summary: newsSummary.value, body: newsBody.value, status: "published" };
+          const res = newsId.value
+            ? await sb.from("gesj_news").update(payload).eq("id", Number(newsId.value))
+            : await sb.from("gesj_news").insert(payload);
+          if (res.error) throw res.error;
+          e.target.reset(); newsId.value = ""; newsDate.valueAsDate = new Date();
+          showStatus(newsSavedMsg, "Notícia salva!", false);
+          refreshDashboard();
+        } catch (err) {
+          showStatus(newsSavedMsg, "Erro: " + (err.message || err), true);
+        }
       });
-      btnCancelNews.addEventListener("click", () => { newsForm.reset(); newsId.value = ""; });
+      btnCancelNews.addEventListener("click", () => { newsForm.reset(); newsId.value = ""; newsDate.valueAsDate = new Date(); });
 
       playerForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        let photo = pPhotoUrl.value.trim() || null;
-        if (pFile.files[0]) photo = await uploadMedia(pFile.files[0], "players");
-        const payload = { name: pName.value, number: Number(pNum.value), pos: pPos.value, role: pRole.value, age: Number(pAge.value) || null, foot: pFoot.value, photo, status: "active" };
-        if (playerId.value) await sb.from("gesj_players").update(payload).eq("id", Number(playerId.value));
-        else await sb.from("gesj_players").insert(payload);
-        e.target.reset(); playerId.value = "";
-        refreshDashboard();
+        try {
+          let photo = pPhotoUrl.value.trim() || null;
+          if (pFile.files[0]) photo = await uploadMedia(pFile.files[0], "players");
+          const payload = { name: pName.value, number: Number(pNum.value), pos: pPos.value, role: pRole.value, age: Number(pAge.value) || null, foot: pFoot.value, photo, status: "active" };
+          const res = playerId.value
+            ? await sb.from("gesj_players").update(payload).eq("id", Number(playerId.value))
+            : await sb.from("gesj_players").insert(payload);
+          if (res.error) throw res.error;
+          e.target.reset(); playerId.value = "";
+          showStatus(playerSavedMsg, "Jogador salvo!", false);
+          refreshDashboard();
+        } catch (err) {
+          showStatus(playerSavedMsg, "Erro: " + (err.message || err), true);
+        }
       });
       btnCancelPlayer.addEventListener("click", () => { playerForm.reset(); playerId.value = ""; });
 
