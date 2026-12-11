@@ -257,7 +257,9 @@
     const isUpcoming = status === "upcoming";
     const gesjScore = isUpcoming ? "" : String(cfg.match_gesj_score ?? 0);
     const oppScore = isUpcoming ? "" : String(cfg.match_opp_score ?? 0);
-    const pillText = status === "live" ? "AO VIVO" : status === "finished" ? "ENCERRADO" : "VS";
+    const pillText = status === "live"
+      ? (cfg.match_minute ? `AO VIVO • ${cfg.match_minute}` : "AO VIVO")
+      : status === "finished" ? "ENCERRADO" : "VS";
     const matchImg = cfg.match_image || "./assets/img/hero-2026.jpg";
 
     const compEl = document.getElementById("mbComp");
@@ -298,12 +300,20 @@
     const btnDet = document.getElementById("btnMatchDetails");
     if (btnDet) {
       const matchupTitle = isAway ? `${oppName} × Grêmio Esportivo São José` : `Grêmio Esportivo São José × ${oppName}`;
+      const events = Array.isArray(cfg.match_events) ? cfg.match_events : [];
+      const eventsText = events.length
+        ? "\n\nLances da Partida:\n" + events.map((ev) => {
+            const side = ev.team === "opp" ? oppName : "São José";
+            const icon = ev.type === "goal" ? "⚽ GOL" : ev.type === "yellow" ? "🟨 Amarelo" : "🟥 Vermelho";
+            return `• ${ev.minute ? ev.minute + "' " : ""}${icon} — ${side}${ev.note ? " (" + ev.note + ")" : ""}`;
+          }).join("\n")
+        : "";
       btnDet.onclick = () => {
         openLightbox(
           matchImg,
           `${comp} • ${date} • ${venue} (${homeAway})`,
           matchupTitle,
-          cfg.match_details || "Estreia oficial na Série B 2027. Em breve mais informações."
+          (cfg.match_details || "Estreia oficial na Série B 2027. Em breve mais informações.") + eventsText
         );
       };
     }
@@ -755,9 +765,37 @@
         document.getElementById("artMeta").textContent = `${item.tag} • ${item.date}`;
         document.getElementById("artTitle").textContent = item.title;
         document.getElementById("artCover").src = item.image;
+        const blocks = Array.isArray(item.blocks) ? item.blocks : [];
+        const blocksHtml = blocks.map((b) => {
+          if (b.type === "text") {
+            return `
+              <div class="art-block-text">
+                ${b.subtitle ? `<h3 class="art-block-subtitle">${escHtml(b.subtitle)}</h3>` : ""}
+                ${b.content ? `<p style="white-space:pre-line;">${escHtml(b.content)}</p>` : ""}
+              </div>`;
+          }
+          if (b.type === "image" && b.image) {
+            return `
+              <figure class="art-block-figure">
+                <img src="${escHtml(b.image)}" alt="${escHtml(b.caption || item.title)}" class="art-block-img" />
+                ${b.caption ? `<figcaption class="art-block-caption">${escHtml(b.caption)}</figcaption>` : ""}
+              </figure>`;
+          }
+          if (b.type === "button" && b.label && b.url) {
+            const ext = b.url.startsWith("http");
+            const cls = b.variant === "white" ? "btn btn-white" : "btn btn-outline";
+            return `
+              <div class="art-block-btn-wrap">
+                <a href="${escHtml(b.url)}" ${ext ? 'target="_blank" rel="noopener"' : ""} class="${cls}">${escHtml(b.label)}</a>
+              </div>`;
+          }
+          return "";
+        }).join("");
+
         document.getElementById("artBody").innerHTML = `
           <p>${escHtml(item.summary)}</p>
-          ${item.body ? `<p>${escHtml(item.body)}</p>` : `<p>O Grêmio Esportivo São José segue firme em sua preparação para a temporada 2027 na Série B do Campeonato Brasileiro. A diretoria e a comissão técnica trabalham diariamente para honrar a camisa alvinegra desde 1967.</p>`}
+          ${item.body ? `<p style="white-space:pre-line;">${escHtml(item.body)}</p>` : (!blocks.length ? `<p>O Grêmio Esportivo São José segue firme em sua preparação para a temporada 2027 na Série B do Campeonato Brasileiro. A diretoria e a comissão técnica trabalham diariamente para honrar a camisa alvinegra desde 1967.</p>` : "")}
+          ${blocksHtml}
         `;
       }
       const backBtn = document.getElementById("btnBackHistory");

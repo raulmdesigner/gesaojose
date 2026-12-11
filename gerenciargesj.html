@@ -3,224 +3,820 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gerenciar GESJ — Painel Administrativo</title>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <title>GESJ Pro — Painel de Gestão</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    .adm-box { max-width: 1120px; margin: 108px auto 80px; padding: 0 24px; }
-    .adm-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
-    .adm-tab {
-      padding: 10px 16px; background: #111115; border: 1px solid rgba(255,255,255,0.16);
-      color: #a1a1aa; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
+    :root {
+      --cp-bg: linear-gradient(135deg, #dfeeeb 0%, #e7eef5 52%, #dce5f2 100%);
+      --cp-surface: rgba(255, 255, 255, 0.86);
+      --cp-card: #ffffff;
+      --cp-border: rgba(15, 23, 42, 0.08);
+      --cp-text: #0f172a;
+      --cp-muted: #64748b;
+      --cp-accent: #0f766e;
+      --cp-accent-2: #0d9488;
+      --cp-dark: #0f172a;
+      --cp-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --cp-radius: 18px;
     }
-    .adm-tab.active { background: #ffffff; color: #060606; border-color: #ffffff; }
-    .adm-badge {
-      display: inline-block; margin-left: 6px; padding: 1px 6px; font-size: 10px;
-      background: #ef4444; color: #fff; border-radius: 2px;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      overflow-x: hidden;
+      max-width: 100vw;
     }
-    .adm-panel { display: none; }
-    .adm-panel.active { display: block; }
-    .adm-card { background: #111115; border: 1px solid rgba(255,255,255,0.16); padding: 28px; margin-bottom: 24px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 24px; }
-    .stat-box { background: #09090b; border: 1px solid rgba(255,255,255,0.14); padding: 20px; }
-    .stat-box strong { font-family: 'Anton', sans-serif; font-size: 46px; display: block; line-height: 1; margin-top: 8px; }
-    .adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .adm-checks { display: flex; gap: 20px; flex-wrap: wrap; margin: 12px 0 18px; }
-    .adm-checks label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #e4e4e7; cursor: pointer; }
-    .adm-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-    .adm-field label { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #a1a1aa; }
-    .adm-field input[type="text"],
-    .adm-field input[type="email"],
-    .adm-field input[type="password"],
-    .adm-field input[type="number"],
-    .adm-field input[type="date"],
-    .adm-field input[type="file"],
-    .adm-field select,
-    .adm-field textarea {
-      padding: 11px 12px; background: #060606; border: 1px solid rgba(255,255,255,0.2);
-      color: #fff; font-family: inherit; font-size: 14px; width: 100%;
+
+    /* Shell */
+    .cp-shell {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      min-height: 100vh;
     }
-    .adm-list { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
-    .adm-row {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-      padding: 14px 16px; background: #09090b; border: 1px solid rgba(255,255,255,0.14);
+
+    /* Sidebar */
+    .cp-sidebar {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px);
+      border-right: 1px solid var(--cp-border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 60;
     }
-    .adm-row.unread { border-left: 3px solid #ffffff; background: #141419; }
-    .adm-actions { display: flex; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
-    .btn-xs { padding: 7px 12px; font-size: 11px; }
-    .adm-msg-body { margin-top: 8px; color: #d4d4d8; font-size: 14px; line-height: 1.5; white-space: pre-line; max-width: 720px; }
-    .adm-hint { font-size: 12px; color: #a1a1aa; margin-top: 4px; }
-    @media (max-width: 720px) {
-      .adm-box { margin-top: 86px; padding: 0 14px; }
-      .adm-card { padding: 18px; }
-      .adm-grid { grid-template-columns: 1fr; }
+    .cp-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 22px;
+      text-decoration: none;
+      color: var(--cp-text);
+    }
+    .cp-brand img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .cp-brand strong { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .cp-brand small { display: block; font-size: 11px; color: var(--cp-muted); font-weight: 500; }
+
+    .cp-nav { display: flex; flex-direction: column; gap: 6px; }
+    .cp-nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--cp-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+    }
+    .cp-nav-btn:hover { background: rgba(15, 118, 110, 0.08); color: var(--cp-text); }
+    .cp-nav-btn.active {
+      background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.25);
+    }
+    .cp-nav-left { display: flex; align-items: center; gap: 10px; }
+    .cp-nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .cp-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .cp-side-foot {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--cp-border);
+    }
+
+    /* Main Content */
+    .cp-main { padding: 24px 30px 60px; min-width: 0; }
+    .cp-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .cp-topbar-left { display: flex; align-items: center; gap: 12px; }
+    .cp-menu-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--cp-border);
+      background: #fff;
+      color: var(--cp-text);
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .cp-welcome { font-size: 13px; color: var(--cp-muted); font-weight: 500; }
+    .cp-page-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .cp-topbar-right { display: flex; align-items: center; gap: 10px; }
+    .cp-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--cp-border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cp-accent);
+    }
+    .cp-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+
+    /* Cards & Grids */
+    .cp-panel { display: none; }
+    .cp-panel.active { display: block; }
+    .cp-card {
+      background: var(--cp-surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--cp-radius);
+      box-shadow: var(--cp-shadow);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+    .cp-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .cp-card-title { font-size: 16px; font-weight: 700; color: var(--cp-text); }
+    .cp-card-sub { font-size: 12px; color: var(--cp-muted); }
+
+    .cp-bento {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+    .col-12 { grid-column: span 12; }
+
+    .cp-stat {
+      background: var(--cp-card);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--cp-border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    }
+    .cp-stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cp-muted); }
+    .cp-stat-val { font-size: 32px; font-weight: 800; margin-top: 6px; color: var(--cp-text); letter-spacing: -0.02em; }
+
+    /* Promo Banner Card (CoachPro bottom right style) */
+    .cp-promo {
+      background: linear-gradient(135deg, #0f766e 0%, #0e7490 100%);
+      color: #fff;
+      border-radius: var(--cp-radius);
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Live Match Console */
+    .live-board {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .live-teams {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+      margin: 14px 0 22px;
+    }
+    .live-team-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .live-team-box img { width: 52px; height: 52px; object-fit: contain; }
+    .live-team-box strong { font-family: 'Anton', sans-serif; font-size: 22px; letter-spacing: 0.03em; text-transform: uppercase; }
+    .live-score-center { display: flex; align-items: center; gap: 14px; }
+    .live-score-num { font-family: 'Anton', sans-serif; font-size: 52px; line-height: 1; }
+    .live-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.14);
+    }
+    .live-pill.live { background: #ef4444; color: #fff; }
+    .live-pill.finished { background: #fff; color: #0f172a; }
+
+    .live-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .live-ctrl-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .live-ctrl-card h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #cbd5e1; margin-bottom: 10px; }
+    .live-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s, background 0.18s, border-color 0.18s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #0f766e; color: #fff; }
+    .btn-primary:hover { background: #115e59; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-outline { background: #fff; color: var(--cp-text); border-color: rgba(15,23,42,0.15); }
+    .btn-outline:hover { border-color: #0f766e; color: #0f766e; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-yellow { background: #fef08a; color: #854d0e; }
+    .btn-red { background: #ef4444; color: #fff; }
+    .btn-green { background: #10b981; color: #fff; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+    /* Forms */
+    .f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .f-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .f-field label { font-size: 12px; font-weight: 700; color: var(--cp-muted); }
+    .f-field input[type="text"],
+    .f-field input[type="email"],
+    .f-field input[type="password"],
+    .f-field input[type="number"],
+    .f-field input[type="date"],
+    .f-field input[type="file"],
+    .f-field select,
+    .f-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: #ffffff;
+      color: var(--cp-text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .f-field input:focus, .f-field select:focus, .f-field textarea:focus {
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+    .f-checks { display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0 16px; }
+    .f-checks label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    /* Image Picker Row */
+    .img-picker-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px dashed rgba(15, 23, 42, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .img-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+
+    /* Lists & Layers */
+    .cp-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .cp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 13px 16px;
+      background: #ffffff;
+      border: 1px solid var(--cp-border);
+      border-radius: 14px;
+    }
+    .cp-row.unread { border-left: 4px solid #0f766e; background: #f0fdfa; }
+    .cp-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* News Layer Cards */
+    .layer-card {
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .layer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .layer-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #0f766e;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    /* Image Editor Modal */
+    .ie-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .ie-backdrop.open { display: flex; }
+    .ie-modal {
+      background: #ffffff;
+      border-radius: 20px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+    }
+    .ie-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; align-items: start; }
+    .ie-canvas-wrap {
+      background: #0f172a;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    #ieCanvas {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 8px;
+      cursor: grab;
+      touch-action: none;
+    }
+    #ieCanvas:active { cursor: grabbing; }
+
+    /* Login Card */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: rgba(255,255,255,0.92);
+      border-radius: 22px;
+      box-shadow: var(--cp-shadow);
+      padding: 34px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    /* Toast */
+    .cp-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      display: none;
+    }
+    .cp-toast.show { display: block; }
+
+    /* Mobile Responsive */
+    @media (max-width: 960px) {
+      .cp-shell { grid-template-columns: 1fr; }
+      .cp-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 260px;
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+        box-shadow: 10px 0 30px rgba(0,0,0,0.15);
+      }
+      .cp-sidebar.open { transform: translateX(0); }
+      .cp-menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .cp-main { padding: 16px 14px 60px; }
+      .col-6, .col-4, .col-3 { grid-column: span 12; }
+      .f-grid, .ie-grid { grid-template-columns: 1fr; }
+      .live-teams { grid-template-columns: 1fr; gap: 10px; }
+      .live-score-num { font-size: 40px; }
     }
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <a href="./" class="nav-brand">
-      <img src="./assets/img/escudo-gesj.png" alt="Escudo" />
-      <span>Grêmio Esportivo São José • Gestão</span>
-    </a>
-    <div style="display:flex; gap:10px; align-items:center;">
-      <a href="./" class="btn btn-outline btn-xs">Ver Site</a>
-      <button type="button" id="btnLogout" class="btn btn-outline btn-xs" style="display:none;">Sair</button>
+
+  <!-- Config Warning -->
+  <div id="configWarn" class="login-wrap" style="display:none;">
+    <div class="login-card">
+      <h2 style="font-size:24px; font-weight:800; margin-bottom:10px;">Conectar Supabase</h2>
+      <p style="color:var(--cp-muted); font-size:14px; line-height:1.6;">
+        Preencha <code>GESJ_SUPABASE_URL</code> e <code>GESJ_SUPABASE_ANON_KEY</code> em <code>js/supabase-config.js</code> e execute o SQL <code>supabase-setup-v4.sql</code> no Supabase.
+      </p>
+      <a href="./" class="btn btn-primary" style="margin-top:18px; width:100%;">Voltar ao Site</a>
     </div>
-  </header>
+  </div>
 
-  <main class="adm-box">
-    <div id="configWarn" class="adm-card" style="display:none;">
-      <h2 style="font-family:'Anton',sans-serif; font-size:32px; margin-bottom:10px;">CONECTAR SUPABASE</h2>
-      <p style="color:#d4d4d8;">Preencha <code>GESJ_SUPABASE_URL</code> e <code>GESJ_SUPABASE_ANON_KEY</code> em <code>js/supabase-config.js</code> e execute o script <code>supabase-setup-v3.sql</code> no SQL Editor do Supabase.</p>
-    </div>
-
-    <!-- Login -->
-    <div id="loginBox" class="adm-card" style="max-width:460px; margin:40px auto;">
-      <span class="micro" style="margin-bottom:8px;">Acesso Restrito</span>
-      <h1 style="font-family:'Anton',sans-serif; font-size:42px; margin-bottom:20px;">GERENCIAR GESJ</h1>
-      <form id="loginForm">
-        <div class="adm-field"><label>E-mail (Supabase Auth)</label><input type="email" id="loginEmail" required /></div>
-        <div class="adm-field"><label>Senha</label><input type="password" id="loginPass" required /></div>
-        <button type="submit" class="btn btn-white" style="width:100%;">Entrar</button>
-      </form>
-      <p id="loginMsg" style="color:#fca5a5; margin-top:12px; font-size:13px;"></p>
-    </div>
-
-    <!-- Dashboard -->
-    <div id="dashBox" style="display:none;">
-      <div class="adm-tabs">
-        <button type="button" class="adm-tab active" data-adm-tab="stats">Estatísticas</button>
-        <button type="button" class="adm-tab" data-adm-tab="match">Próximo Jogo</button>
-        <button type="button" class="adm-tab" data-adm-tab="news">Notícias</button>
-        <button type="button" class="adm-tab" data-adm-tab="players">Elenco</button>
-        <button type="button" class="adm-tab" data-adm-tab="site">Site &amp; Visual</button>
-        <button type="button" class="adm-tab" data-adm-tab="sections">Faixas (Home)</button>
-        <button type="button" class="adm-tab" data-adm-tab="contact">Contato</button>
-        <button type="button" class="adm-tab" data-adm-tab="messages" id="tabMessages">Mensagens</button>
-      </div>
-
-      <!-- TAB 1: ESTATÍSTICAS -->
-      <section class="adm-panel active" id="panel-stats">
-        <div class="stats-grid">
-          <div class="stat-box"><span class="micro">Visitas Totais</span><strong id="stTotalVisits">0</strong></div>
-          <div class="stat-box"><span class="micro">Visitas Hoje</span><strong id="stTodayVisits">0</strong></div>
-          <div class="stat-box"><span class="micro">Notícias Ativas</span><strong id="stPubNews">0</strong></div>
-          <div class="stat-box"><span class="micro">Jogadores Ativos</span><strong id="stActivePlayers">0</strong></div>
-          <div class="stat-box"><span class="micro">Mensagens Novas</span><strong id="stUnreadMsgs">0</strong></div>
+  <!-- Login -->
+  <div id="loginBox" class="login-wrap">
+    <div class="login-card">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+        <img src="./assets/img/escudo-gesj.png" alt="GESJ" style="width:40px;height:40px;background:#0f172a;border-radius:10px;padding:5px;object-fit:contain;" />
+        <div>
+          <strong style="font-size:18px; display:block;">GESJ Pro</strong>
+          <small style="color:var(--cp-muted);">Painel Administrativo</small>
         </div>
-        <div class="adm-card">
-          <span class="micro">Resumo do Painel</span>
-          <p style="color:#d4d4d8; margin-top:10px;">Todas as alterações feitas aqui em Próximo Jogo, Notícias, Elenco, Visual da Landing Page, Faixas Extras e Contato são refletidas imediatamente em <code>gesaojose.rauldesigner.com.br</code>.</p>
+      </div>
+      <form id="loginForm">
+        <div class="f-field"><label>E-mail (Supabase Auth)</label><input type="email" id="loginEmail" required /></div>
+        <div class="f-field"><label>Senha</label><input type="password" id="loginPass" required /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">Entrar no Painel</button>
+      </form>
+      <p id="loginMsg" style="color:#dc2626; margin-top:12px; font-size:13px;"></p>
+    </div>
+  </div>
+
+  <!-- Dashboard Shell -->
+  <div id="dashBox" class="cp-shell" style="display:none;">
+    <aside class="cp-sidebar" id="cpSidebar">
+      <div>
+        <a href="./" class="cp-brand">
+          <img src="./assets/img/escudo-gesj.png" alt="GESJ" />
+          <div>
+            <strong>GESJ Pro</strong>
+            <small>Gestão Alvinegra</small>
+          </div>
+        </a>
+        <nav class="cp-nav">
+          <button type="button" class="cp-nav-btn active" data-adm-tab="stats">
+            <span class="cp-nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</span>
+          </button>
+          <button type="button" class="cp-nav-btn" data-adm-tab="match">
+            <span class="cp-nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Jogo ao Vivo</span>
+          </button>
+          <button type="button" class="cp-nav-btn" data-adm-tab="news">
+            <span class="cp-nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Notícias</span>
+          </button>
+          <button type="button" class="cp-nav-btn" data-adm-tab="players">
+            <span class="cp-nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Elenco</span>
+          </button>
+          <button type="button" class="cp-nav-btn" data-adm-tab="site">
+            <span class="cp-nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.74 0-1.25.4-1.51 1z"/></svg>Site &amp; Visual</span>
+          </button>
+          <button type="button" class="cp-nav-btn" data-adm-tab="sections">
+            <span class="cp-nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Faixas (Home)</span>
+          </button>
+          <button type="button" class="cp-nav-btn" data-adm-tab="contact">
+            <span class="cp-nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Contato</span>
+          </button>
+          <button type="button" class="cp-nav-btn" data-adm-tab="messages" id="tabMessages">
+            <span class="cp-nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Mensagens</span>
+            <span class="cp-badge" id="navMsgBadge" style="display:none;">0</span>
+          </button>
+        </nav>
+      </div>
+      <div class="cp-side-foot">
+        <a href="./" class="btn btn-outline btn-sm" style="width:100%;">Ver Site Público ↗</a>
+        <button type="button" id="btnLogout" class="btn btn-danger btn-sm" style="width:100%;">Sair da Conta</button>
+      </div>
+    </aside>
+
+    <main class="cp-main">
+      <header class="cp-topbar">
+        <div class="cp-topbar-left">
+          <button type="button" class="cp-menu-toggle" id="cpMenuToggle" aria-label="Menu">☰</button>
+          <div>
+            <div class="cp-welcome">Bem-vindo de volta, Diretoria GESJ</div>
+            <h1 class="cp-page-title" id="cpPageTitle">Dashboard</h1>
+          </div>
+        </div>
+        <div class="cp-topbar-right">
+          <span class="cp-live-pill"><span class="cp-dot"></span> Tempo Real Ativo</span>
+        </div>
+      </header>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section class="cp-panel active" id="panel-stats">
+        <div class="cp-bento">
+          <div class="cp-card col-6" style="margin-bottom:0;">
+            <div class="cp-card-head">
+              <div>
+                <div class="cp-card-title">Próximo Jogo / Ao Vivo</div>
+                <div class="cp-card-sub" id="dashMatchComp">Brasileirão Série B</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('match')">Controlar Jogo →</button>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <img src="./assets/img/escudo-gesj.png" style="width:36px;height:36px;object-fit:contain;background:#0f172a;border-radius:8px;padding:3px;" />
+                <strong style="font-size:15px;">São José</strong>
+              </div>
+              <div style="text-align:center;">
+                <strong id="dashScore" style="font-size:24px; font-weight:800;">0 × 0</strong>
+                <div id="dashStatus" style="font-size:11px; color:var(--cp-accent); font-weight:700; text-transform:uppercase;">VS</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <strong id="dashOppName" style="font-size:15px;">Adversário</strong>
+                <img id="dashOppLogo" src="./assets/img/escudo-gesj.png" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div class="cp-stat"><div class="cp-stat-label">Visitas Totais</div><div class="cp-stat-val" id="stTotalVisits">0</div></div>
+            <div class="cp-stat"><div class="cp-stat-label">Visitas Hoje</div><div class="cp-stat-val" id="stTodayVisits">0</div></div>
+            <div class="cp-stat"><div class="cp-stat-label">Notícias Ativas</div><div class="cp-stat-val" id="stPubNews">0</div></div>
+            <div class="cp-stat"><div class="cp-stat-label">Elenco Ativo</div><div class="cp-stat-val" id="stActivePlayers">0</div></div>
+          </div>
+
+          <div class="cp-promo col-12">
+            <div>
+              <span style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; opacity:0.85;">Central em Tempo Real</span>
+              <h2 style="font-size:22px; font-weight:800; margin:4px 0 6px;">Controle gols, cartões e publique notícias com camadas</h2>
+              <p style="font-size:13px; opacity:0.9;">Todas as imagens agora contam com ajuste de zoom, recorte, P&amp;B, brilho, contraste e sombra.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-dark" onclick="switchTab('match')">Abrir Jogo ao Vivo</button>
+              <button type="button" class="btn btn-outline" onclick="switchTab('news')">Nova Notícia</button>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- TAB 2: PRÓXIMO JOGO -->
-      <section class="adm-panel" id="panel-match">
-        <div class="adm-card">
-          <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:18px;">BARRA DO PRÓXIMO JOGO</h2>
+      <!-- TAB 2: JOGO AO VIVO (TEMPO REAL) -->
+      <section class="cp-panel" id="panel-match">
+        <div class="live-board">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span id="liveBoardComp" style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#94a3b8; font-weight:700;">BRASILEIRÃO SÉRIE B</span>
+            <span id="liveBoardMeta" style="font-size:12px; color:#cbd5e1;">CASA</span>
+          </div>
+          <div class="live-teams" id="liveTeamsPreview"></div>
+
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px;">
+            <input type="text" id="liveMinute" placeholder="Minuto (ex: 34' 1ºT)" style="padding:9px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:#fff; width:165px; font-size:13px;" />
+            <input type="text" id="livePlayerNote" placeholder="Autor do gol / cartão (opcional)" style="padding:9px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:#fff; flex:1; min-width:180px; font-size:13px;" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="setLiveStatus('upcoming')">Pré-Jogo</button>
+            <button type="button" class="btn btn-red btn-sm" onclick="setLiveStatus('live')">Ao Vivo</button>
+            <button type="button" class="btn btn-dark btn-sm" style="border-color:rgba(255,255,255,0.3);" onclick="setLiveStatus('finished')">Encerrado</button>
+          </div>
+
+          <div class="live-controls-grid">
+            <div class="live-ctrl-card">
+              <h4>São José (Mandante/Alvinegro)</h4>
+              <div class="live-btn-row">
+                <button type="button" class="btn btn-green btn-sm" onclick="quickGoal('gesj', 1)">+ Gol São José</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="quickGoal('gesj', -1)">- Gol</button>
+                <button type="button" class="btn btn-yellow btn-sm" onclick="quickCard('gesj', 'yellow')">🟨 Amarelo</button>
+                <button type="button" class="btn btn-red btn-sm" onclick="quickCard('gesj', 'red')">🟥 Vermelho</button>
+              </div>
+            </div>
+            <div class="live-ctrl-card">
+              <h4 id="liveOppCtrlTitle">Adversário</h4>
+              <div class="live-btn-row">
+                <button type="button" class="btn btn-green btn-sm" onclick="quickGoal('opp', 1)">+ Gol Adversário</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="quickGoal('opp', -1)">- Gol</button>
+                <button type="button" class="btn btn-yellow btn-sm" onclick="quickCard('opp', 'yellow')">🟨 Amarelo</button>
+                <button type="button" class="btn btn-red btn-sm" onclick="quickCard('opp', 'red')">🟥 Vermelho</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cp-card">
+          <div class="cp-card-head">
+            <div class="cp-card-title">Lances em Tempo Real (Gols &amp; Cartões)</div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearMatchEvents()">Limpar Lances</button>
+          </div>
+          <div class="cp-list" id="liveEventsList"></div>
+        </div>
+
+        <div class="cp-card">
+          <div class="cp-card-head"><div class="cp-card-title">Configurações Completas da Partida</div></div>
           <form id="matchForm">
-            <div class="adm-checks">
+            <div class="f-checks">
               <label><input type="checkbox" id="mEnabled" /> Exibir barra na Landing Page</label>
             </div>
-            <div class="adm-grid">
-              <div class="adm-field"><label>Competição / Rodada</label><input type="text" id="mComp" /></div>
-              <div class="adm-field"><label>Data &amp; Hora</label><input type="text" id="mDate" /></div>
-              <div class="adm-field"><label>Estádio / Local</label><input type="text" id="mVenue" /></div>
-              <div class="adm-field">
-                <label>Mando de Campo</label>
+            <div class="f-grid">
+              <div class="f-field"><label>Competição / Rodada</label><input type="text" id="mComp" /></div>
+              <div class="f-field"><label>Data &amp; Hora</label><input type="text" id="mDate" /></div>
+              <div class="f-field"><label>Estádio / Local</label><input type="text" id="mVenue" /></div>
+              <div class="f-field"><label>Mando de Campo</label>
                 <select id="mHomeAway"><option value="CASA">CASA (São José à esquerda)</option><option value="FORA">FORA (Adversário à esquerda)</option></select>
-                <span class="adm-hint">Quando FORA, a barra inverte automaticamente colocando o adversário na esquerda e o São José na direita.</span>
               </div>
-              <div class="adm-field">
-                <label>Status da Partida</label>
-                <select id="mStatus">
-                  <option value="upcoming">Vai acontecer (Próximo Jogo)</option>
-                  <option value="live">Ao Vivo</option>
-                  <option value="finished">Já aconteceu (Encerrado)</option>
-                </select>
+              <div class="f-field"><label>Status</label>
+                <select id="mStatus"><option value="upcoming">Vai acontecer (VS)</option><option value="live">Ao Vivo</option><option value="finished">Encerrado</option></select>
               </div>
-              <div class="adm-field"><label>Nome do Adversário</label><input type="text" id="mOppName" /></div>
-              <div class="adm-field"><label>Placar São José</label><input type="number" id="mGesjScore" min="0" /></div>
-              <div class="adm-field"><label>Placar Adversário</label><input type="number" id="mOppScore" min="0" /></div>
-              <div class="adm-field"><label>Upload Logo do Adversário</label><input type="file" id="mOppFile" accept="image/*" /></div>
-              <div class="adm-field"><label>URL Logo Adversário</label><input type="text" id="mOppLogo" /></div>
-              <div class="adm-field"><label>Upload Foto do Jogo (Modal Detalhes)</label><input type="file" id="mImgFile" accept="image/*" /></div>
-              <div class="adm-field"><label>URL Foto do Jogo (Modal Detalhes)</label><input type="text" id="mImage" placeholder="./assets/img/hero-2026.jpg" /></div>
+              <div class="f-field"><label>Nome do Adversário</label><input type="text" id="mOppName" /></div>
+              <div class="f-field"><label>Placar São José</label><input type="number" id="mGesjScore" min="0" /></div>
+              <div class="f-field"><label>Placar Adversário</label><input type="number" id="mOppScore" min="0" /></div>
             </div>
-            <div class="adm-field"><label>Texto de "Mais Detalhes"</label><textarea id="mDetails" rows="3"></textarea></div>
-            <button type="submit" class="btn btn-white">Salvar Próximo Jogo</button>
-            <span id="mSavedMsg" style="margin-left:14px; font-size:13px;"></span>
+
+            <div class="f-grid">
+              <div class="f-field">
+                <label>Logo do Adversário</label>
+                <div class="img-picker-box">
+                  <img id="mOppPreview" class="img-thumb" src="./assets/img/escudo-gesj.png" alt="" />
+                  <input type="text" id="mOppLogo" placeholder="URL da logo" style="flex:1; min-width:140px;" />
+                  <input type="file" id="mOppFile" accept="image/*" style="display:none;" />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="pickAndEditImage('mOppFile', 'mOppLogo', 'mOppPreview', 'opponents')">Upload / Ajustar</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openEditorFromUrl('mOppLogo', 'mOppPreview', 'opponents')">✂️ Filtros</button>
+                </div>
+              </div>
+              <div class="f-field">
+                <label>Foto do Jogo (Modal Mais Detalhes)</label>
+                <div class="img-picker-box">
+                  <img id="mImgPreview" class="img-thumb" src="./assets/img/hero-2026.jpg" alt="" />
+                  <input type="text" id="mImage" placeholder="./assets/img/hero-2026.jpg" style="flex:1; min-width:140px;" />
+                  <input type="file" id="mImgFile" accept="image/*" style="display:none;" />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="pickAndEditImage('mImgFile', 'mImage', 'mImgPreview', 'matches')">Upload / Ajustar</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openEditorFromUrl('mImage', 'mImgPreview', 'matches')">✂️ Filtros</button>
+                </div>
+              </div>
+            </div>
+            <div class="f-field"><label>Texto de "Mais Detalhes"</label><textarea id="mDetails" rows="3"></textarea></div>
+            <button type="submit" class="btn btn-primary">Salvar Configurações do Jogo</button>
           </form>
         </div>
       </section>
 
-      <!-- TAB 3: NOTÍCIAS -->
-      <section class="adm-panel" id="panel-news">
-        <div class="adm-card">
-          <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:18px;">NOTÍCIAS</h2>
+      <!-- TAB 3: NOTÍCIAS (COM CAMADAS) -->
+      <section class="cp-panel" id="panel-news">
+        <div class="cp-card">
+          <div class="cp-card-head">
+            <div>
+              <div class="cp-card-title">Editor de Notícias &amp; Camadas</div>
+              <div class="cp-card-sub">Monte a matéria com capa, texto inicial e camadas extras reordenáveis (textos, fotos e botões).</div>
+            </div>
+          </div>
           <form id="newsForm">
             <input type="hidden" id="newsId" />
-            <div class="adm-grid">
-              <div class="adm-field"><label>Título</label><input type="text" id="newsTitle" required /></div>
-              <div class="adm-field"><label>Categoria</label>
+            <div class="f-grid">
+              <div class="f-field"><label>Título *</label><input type="text" id="newsTitle" required /></div>
+              <div class="f-field"><label>Categoria</label>
                 <select id="newsTag"><option>INSTITUCIONAL</option><option>ELENCO</option><option>TORCIDA</option></select>
               </div>
-              <div class="adm-field"><label>Data</label><input type="date" id="newsDate" required /></div>
-              <div class="adm-field"><label>Upload Foto</label><input type="file" id="newsFile" accept="image/*" /></div>
+              <div class="f-field"><label>Data *</label><input type="date" id="newsDate" required /></div>
+              <div class="f-field">
+                <label>Imagem de Capa</label>
+                <div class="img-picker-box">
+                  <img id="newsCoverPreview" class="img-thumb" src="./assets/img/hero-2026.jpg" alt="" />
+                  <input type="text" id="newsImgUrl" placeholder="./assets/img/hero-2026.jpg" style="flex:1; min-width:130px;" />
+                  <input type="file" id="newsFile" accept="image/*" style="display:none;" />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="pickAndEditImage('newsFile', 'newsImgUrl', 'newsCoverPreview', 'news')">Upload / Ajustar</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openEditorFromUrl('newsImgUrl', 'newsCoverPreview', 'news')">✂️ Filtros</button>
+                </div>
+              </div>
             </div>
-            <div class="adm-field"><label>URL da Imagem (opcional)</label><input type="text" id="newsImgUrl" placeholder="./assets/img/hero-2026.jpg" /></div>
-            <div class="adm-field"><label>Resumo</label><textarea id="newsSummary" rows="2" required></textarea></div>
-            <div class="adm-field"><label>Texto Completo</label><textarea id="newsBody" rows="4"></textarea></div>
-            <div style="display:flex; gap:10px; align-items:center;">
-              <button type="submit" class="btn btn-white">Salvar Notícia</button>
-              <button type="button" id="btnCancelNews" class="btn btn-outline">Limpar</button>
-              <span id="newsSavedMsg" style="font-size:13px;"></span>
+            <div class="f-field"><label>Resumo (aparece no card e no topo da matéria) *</label><textarea id="newsSummary" rows="2" required></textarea></div>
+            <div class="f-field"><label>Texto Principal (parágrafo de abertura)</label><textarea id="newsBody" rows="3"></textarea></div>
+
+            <div style="margin:18px 0; padding:16px; background:#f1f5f9; border-radius:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                <strong style="font-size:14px;">Camadas da Matéria (Ordem livre)</strong>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="addNewsLayer('text')">+ Bloco de Texto</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="addNewsLayer('image')">+ Imagem</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="addNewsLayer('button')">+ Botão Interativo</button>
+                </div>
+              </div>
+              <div id="newsLayersList"></div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">Publicar / Salvar Notícia</button>
+              <button type="button" id="btnCancelNews" class="btn btn-outline">Limpar Formulário</button>
             </div>
           </form>
-          <div class="adm-list" id="admNewsList"></div>
+        </div>
+
+        <div class="cp-card">
+          <div class="cp-card-title">Notícias Cadastradas</div>
+          <div class="cp-list" id="admNewsList"></div>
         </div>
       </section>
 
       <!-- TAB 4: ELENCO -->
-      <section class="adm-panel" id="panel-players">
-        <div class="adm-card">
-          <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:18px;">ELENCO / JOGADORES</h2>
+      <section class="cp-panel" id="panel-players">
+        <div class="cp-card">
+          <div class="cp-card-head"><div class="cp-card-title">Cadastro de Jogador</div></div>
           <form id="playerForm">
             <input type="hidden" id="playerId" />
-            <div class="adm-grid">
-              <div class="adm-field"><label>Nome</label><input type="text" id="pName" required /></div>
-              <div class="adm-field"><label>Número</label><input type="number" id="pNum" required /></div>
-              <div class="adm-field"><label>Setor</label>
+            <div class="f-grid">
+              <div class="f-field"><label>Nome *</label><input type="text" id="pName" required /></div>
+              <div class="f-field"><label>Número *</label><input type="number" id="pNum" required /></div>
+              <div class="f-field"><label>Setor</label>
                 <select id="pPos"><option value="GOL">GOL</option><option value="ZAG">ZAG</option><option value="MEI">MEI</option><option value="ATA">ATA</option></select>
               </div>
-              <div class="adm-field"><label>Função (ex: Goleiro, Lateral, Volante, Ponta)</label><input type="text" id="pRole" required /></div>
-              <div class="adm-field"><label>Idade</label><input type="number" id="pAge" /></div>
-              <div class="adm-field"><label>Pé Dominante</label><input type="text" id="pFoot" value="Direito" /></div>
-              <div class="adm-field"><label>Upload Foto do Jogador</label><input type="file" id="pFile" accept="image/*" /></div>
-              <div class="adm-field"><label>URL da Foto (opcional)</label><input type="text" id="pPhotoUrl" /></div>
+              <div class="f-field"><label>Função (ex: Goleiro, Lateral, Ponta) *</label><input type="text" id="pRole" required /></div>
+              <div class="f-field"><label>Idade</label><input type="number" id="pAge" /></div>
+              <div class="f-field"><label>Pé Dominante</label><input type="text" id="pFoot" value="Direito" /></div>
             </div>
-            <div style="display:flex; gap:10px; align-items:center;">
-              <button type="submit" class="btn btn-white">Salvar Jogador</button>
+            <div class="f-field">
+              <label>Foto do Jogador (com Zoom, Recorte e P&amp;B)</label>
+              <div class="img-picker-box">
+                <img id="pPhotoPreview" class="img-thumb" src="./assets/img/escudo-gesj.png" alt="" />
+                <input type="text" id="pPhotoUrl" placeholder="URL da foto (opcional)" style="flex:1; min-width:140px;" />
+                <input type="file" id="pFile" accept="image/*" style="display:none;" />
+                <button type="button" class="btn btn-outline btn-sm" onclick="pickAndEditImage('pFile', 'pPhotoUrl', 'pPhotoPreview', 'players')">Upload / Ajustar</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openEditorFromUrl('pPhotoUrl', 'pPhotoPreview', 'players')">✂️ Filtros</button>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button type="submit" class="btn btn-primary">Salvar Jogador</button>
               <button type="button" id="btnCancelPlayer" class="btn btn-outline">Limpar</button>
-              <span id="playerSavedMsg" style="font-size:13px;"></span>
             </div>
           </form>
-          <div class="adm-list" id="admPlayersList"></div>
+        </div>
+        <div class="cp-card">
+          <div class="cp-card-title">Elenco Completo</div>
+          <div class="cp-list" id="admPlayersList"></div>
         </div>
       </section>
 
       <!-- TAB 5: SITE & VISUAL -->
-      <section class="adm-panel" id="panel-site">
-        <div class="adm-card">
-          <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:18px;">LANDING PAGE, TIPOGRAFIA, CORES &amp; EFEITOS</h2>
+      <section class="cp-panel" id="panel-site">
+        <div class="cp-card">
+          <div class="cp-card-head"><div class="cp-card-title">Landing Page, Tipografia, Cores &amp; Efeitos</div></div>
           <form id="siteForm">
-            <div class="adm-grid">
-              <div class="adm-field"><label>Kicker (Acima do Título)</label><input type="text" id="sKicker" /></div>
-              <div class="adm-field"><label>Pré-título (Menor)</label><input type="text" id="sPretitle" /></div>
-              <div class="adm-field"><label>Título Principal (Gigante)</label><input type="text" id="sTitle" /></div>
-              <div class="adm-field">
-                <label>Fonte do Título Principal</label>
+            <div class="f-grid">
+              <div class="f-field"><label>Kicker (Acima do Título)</label><input type="text" id="sKicker" /></div>
+              <div class="f-field"><label>Pré-título (Menor)</label><input type="text" id="sPretitle" /></div>
+              <div class="f-field"><label>Título Principal (Gigante)</label><input type="text" id="sTitle" /></div>
+              <div class="f-field"><label>Fonte do Título Principal</label>
                 <select id="sHeroFont">
                   <option value="Anton">Anton (Impacto Alvinegro)</option>
                   <option value="Barlow Condensed">Barlow Condensed (Esportiva)</option>
@@ -228,114 +824,138 @@
                   <option value="Inter">Inter (Moderna Limpa)</option>
                 </select>
               </div>
-              <div class="adm-field">
-                <label>Tamanho do Título: <span id="sScaleVal">100%</span></label>
-                <input type="range" id="sHeroScale" min="60" max="140" value="100" />
-              </div>
-              <div class="adm-field">
+              <div class="f-field"><label>Tamanho do Título: <span id="sScaleVal">100%</span></label><input type="range" id="sHeroScale" min="60" max="140" value="100" /></div>
+              <div class="f-field">
                 <label>Estilo da Tipografia</label>
-                <div class="adm-checks" style="margin:6px 0 0;">
-                  <label><input type="checkbox" id="sHeroBold" /> Negrito (Bold)</label>
-                  <label><input type="checkbox" id="sHeroItalic" /> Itálico (Italic)</label>
+                <div class="f-checks" style="margin:6px 0 0;">
+                  <label><input type="checkbox" id="sHeroBold" /> Negrito</label>
+                  <label><input type="checkbox" id="sHeroItalic" /> Itálico</label>
                 </div>
               </div>
-              <div class="adm-field"><label>Cor de Fundo (HEX)</label><input type="color" id="sBgColor" style="height:44px;" /></div>
-              <div class="adm-field"><label>Cor do Texto (HEX)</label><input type="color" id="sTextColor" style="height:44px;" /></div>
+              <div class="f-field"><label>Cor de Fundo (HEX)</label><input type="color" id="sBgColor" style="height:42px; width:100%;" /></div>
+              <div class="f-field"><label>Cor do Texto (HEX)</label><input type="color" id="sTextColor" style="height:42px; width:100%;" /></div>
             </div>
-            <div class="adm-checks">
+            <div class="f-checks">
               <label><input type="checkbox" id="sMarqueeEnabled" /> Exibir faixa letreiro (Marquee)</label>
-              <label><input type="checkbox" id="sEffects" /> Ativar efeitos visuais e animações ao rolar</label>
+              <label><input type="checkbox" id="sEffects" /> Ativar efeitos e animações ao rolar</label>
             </div>
-            <div class="adm-field"><label>Texto da Faixa Letreiro (separe com •)</label><input type="text" id="sMarquee" /></div>
-            <button type="submit" class="btn btn-white">Salvar Visual do Site</button>
-            <span id="sSavedMsg" style="margin-left:14px; font-size:13px;"></span>
+            <div class="f-field"><label>Texto da Faixa Letreiro (separe com •)</label><input type="text" id="sMarquee" /></div>
+            <button type="submit" class="btn btn-primary">Salvar Visual do Site</button>
           </form>
         </div>
       </section>
 
-      <!-- TAB 6: FAIXAS CUSTOMIZADAS DA HOME -->
-      <section class="adm-panel" id="panel-sections">
-        <div class="adm-card">
-          <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:10px;">FAIXAS EXTRAS DA LANDING PAGE</h2>
-          <p style="color:#a1a1aa; font-size:14px; margin-bottom:18px;">Adicione novas faixas na página inicial com texto, botão, imagem ou destaque de uma notícia específica.</p>
+      <!-- TAB 6: FAIXAS HOME -->
+      <section class="cp-panel" id="panel-sections">
+        <div class="cp-card">
+          <div class="cp-card-head"><div class="cp-card-title">Faixas Extras da Landing Page</div></div>
           <form id="sectionForm">
             <input type="hidden" id="secId" />
-            <div class="adm-checks">
-              <label><input type="checkbox" id="secEnabled" checked /> Exibir esta faixa na Home</label>
-            </div>
-            <div class="adm-grid">
-              <div class="adm-field"><label>Kicker / Subtítulo Curto</label><input type="text" id="secKicker" placeholder="Ex: DESTAQUE • TEMPORADA 2027" /></div>
-              <div class="adm-field"><label>Título da Faixa *</label><input type="text" id="secTitle" placeholder="Ex: NOVA CAMISA ALVINEGRA" required /></div>
-              <div class="adm-field"><label>Ordem de Exibição</label><input type="number" id="secOrder" value="1" min="1" /></div>
-              <div class="adm-field">
-                <label>Estilo Visual</label>
-                <select id="secStyle">
-                  <option value="dark">Escuro (Preto Alvinegro)</option>
-                  <option value="light">Claro (Contraste Branco)</option>
-                </select>
+            <div class="f-checks"><label><input type="checkbox" id="secEnabled" checked /> Exibir esta faixa na Home</label></div>
+            <div class="f-grid">
+              <div class="f-field"><label>Kicker / Subtítulo</label><input type="text" id="secKicker" /></div>
+              <div class="f-field"><label>Título *</label><input type="text" id="secTitle" required /></div>
+              <div class="f-field"><label>Ordem</label><input type="number" id="secOrder" value="1" min="1" /></div>
+              <div class="f-field"><label>Estilo Visual</label>
+                <select id="secStyle"><option value="dark">Escuro</option><option value="light">Claro (Branco)</option></select>
               </div>
-              <div class="adm-field"><label>Texto do Botão (opcional)</label><input type="text" id="secBtnText" placeholder="Ex: Saiba Mais →" /></div>
-              <div class="adm-field"><label>Link do Botão (opcional)</label><input type="text" id="secBtnUrl" placeholder="./noticias ou https://..." /></div>
-              <div class="adm-field"><label>Upload Imagem da Faixa</label><input type="file" id="secFile" accept="image/*" /></div>
-              <div class="adm-field"><label>URL da Imagem (opcional)</label><input type="text" id="secImgUrl" placeholder="./assets/img/hero-2026.jpg" /></div>
+              <div class="f-field"><label>Texto do Botão</label><input type="text" id="secBtnText" /></div>
+              <div class="f-field"><label>Link do Botão</label><input type="text" id="secBtnUrl" /></div>
             </div>
-            <div class="adm-field">
-              <label>Ou Vincular a uma Notícia Específica (preenche link/imagem automaticamente se vazio)</label>
-              <select id="secNewsLink"><option value="">— Nenhuma notícia vinculada —</option></select>
+            <div class="f-field">
+              <label>Imagem da Faixa</label>
+              <div class="img-picker-box">
+                <img id="secImgPreview" class="img-thumb" src="./assets/img/hero-2026.jpg" alt="" />
+                <input type="text" id="secImgUrl" placeholder="URL da imagem" style="flex:1; min-width:140px;" />
+                <input type="file" id="secFile" accept="image/*" style="display:none;" />
+                <button type="button" class="btn btn-outline btn-sm" onclick="pickAndEditImage('secFile', 'secImgUrl', 'secImgPreview', 'sections')">Upload / Ajustar</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openEditorFromUrl('secImgUrl', 'secImgPreview', 'sections')">✂️ Filtros</button>
+              </div>
             </div>
-            <div class="adm-field"><label>Texto / Descrição da Faixa</label><textarea id="secBody" rows="3" placeholder="Conteúdo exibido nesta faixa da Landing Page..."></textarea></div>
-            <div style="display:flex; gap:10px; align-items:center;">
-              <button type="submit" class="btn btn-white">Salvar Faixa</button>
+            <div class="f-field"><label>Ou Vincular a uma Notícia</label><select id="secNewsLink"><option value="">— Nenhuma —</option></select></div>
+            <div class="f-field"><label>Descrição</label><textarea id="secBody" rows="3"></textarea></div>
+            <div style="display:flex; gap:10px;">
+              <button type="submit" class="btn btn-primary">Salvar Faixa</button>
               <button type="button" id="btnCancelSec" class="btn btn-outline">Limpar</button>
-              <span id="secSavedMsg" style="font-size:13px;"></span>
             </div>
           </form>
-          <div class="adm-list" id="admSectionsList"></div>
+        </div>
+        <div class="cp-card">
+          <div class="cp-card-title">Faixas Cadastradas</div>
+          <div class="cp-list" id="admSectionsList"></div>
         </div>
       </section>
 
       <!-- TAB 7: CONTATO -->
-      <section class="adm-panel" id="panel-contact">
-        <div class="adm-card">
-          <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:18px;">CONFIGURAR PÁGINA "ENTRE EM CONTATO"</h2>
+      <section class="cp-panel" id="panel-contact">
+        <div class="cp-card">
+          <div class="cp-card-head"><div class="cp-card-title">Canais da Página "Entre em Contato"</div></div>
           <form id="contactCfgForm">
-            <div class="adm-grid">
-              <div class="adm-field">
-                <label><input type="checkbox" id="cWaOn" /> Habilitar WhatsApp</label>
-                <input type="text" id="cWaVal" placeholder="Ex: +55 11 99999-9999" />
-              </div>
-              <div class="adm-field">
-                <label><input type="checkbox" id="cEmOn" /> Habilitar E-mail</label>
-                <input type="text" id="cEmVal" placeholder="contato@gesaojose.com.br" />
-              </div>
-              <div class="adm-field">
-                <label><input type="checkbox" id="cChOn" /> Habilitar Canal do WhatsApp</label>
-                <input type="text" id="cChVal" placeholder="https://whatsapp.com/channel/..." />
-              </div>
-              <div class="adm-field">
-                <label><input type="checkbox" id="cIgOn" /> Habilitar Instagram</label>
-                <input type="text" id="cIgVal" placeholder="https://instagram.com/ge.saojose" />
-              </div>
+            <div class="f-grid">
+              <div class="f-field"><label><input type="checkbox" id="cWaOn" /> Habilitar WhatsApp</label><input type="text" id="cWaVal" placeholder="+55 11 99999-9999" /></div>
+              <div class="f-field"><label><input type="checkbox" id="cEmOn" /> Habilitar E-mail</label><input type="text" id="cEmVal" /></div>
+              <div class="f-field"><label><input type="checkbox" id="cChOn" /> Habilitar Canal WhatsApp</label><input type="text" id="cChVal" /></div>
+              <div class="f-field"><label><input type="checkbox" id="cIgOn" /> Habilitar Instagram</label><input type="text" id="cIgVal" /></div>
             </div>
-            <div class="adm-checks">
-              <label><input type="checkbox" id="cFormOn" /> Habilitar envio de mensagens pelo formulário do site</label>
-            </div>
-            <button type="submit" class="btn btn-white">Salvar Configurações de Contato</button>
-            <span id="cSavedMsg" style="margin-left:14px; font-size:13px;"></span>
+            <div class="f-checks"><label><input type="checkbox" id="cFormOn" /> Habilitar formulário de mensagens pelo site</label></div>
+            <button type="submit" class="btn btn-primary">Salvar Contato</button>
           </form>
         </div>
       </section>
 
-      <!-- TAB 8: MENSAGENS RECEBIDAS -->
-      <section class="adm-panel" id="panel-messages">
-        <div class="adm-card">
-          <h2 style="font-family:'Anton',sans-serif; font-size:36px; margin-bottom:10px;">MENSAGENS RECEBIDAS PELO SITE</h2>
-          <p style="color:#a1a1aa; font-size:14px; margin-bottom:18px;">Mensagens enviadas pelos torcedores e parceiros na página <code>/contato</code>.</p>
-          <div class="adm-list" id="admMessagesList"></div>
+      <!-- TAB 8: MENSAGENS -->
+      <section class="cp-panel" id="panel-messages">
+        <div class="cp-card">
+          <div class="cp-card-head"><div class="cp-card-title">Mensagens Recebidas (/contato)</div></div>
+          <div class="cp-list" id="admMessagesList"></div>
         </div>
       </section>
+    </main>
+  </div>
+
+  <!-- Universal Image Editor Modal -->
+  <div class="ie-backdrop" id="ieModal">
+    <div class="ie-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong style="font-size:18px;">Editor de Imagem (Recorte &amp; Filtros)</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeImageEditor()">Fechar ×</button>
+      </div>
+      <div class="ie-grid">
+        <div class="ie-canvas-wrap">
+          <canvas id="ieCanvas" width="800" height="450"></canvas>
+        </div>
+        <div>
+          <div class="f-field">
+            <label>Proporção do Recorte</label>
+            <select id="ieAspect">
+              <option value="16:9">16:9 (Capa / Paisagem)</option>
+              <option value="1:1">1:1 (Quadrado / Jogador / Logo)</option>
+              <option value="4:3">4:3 (Clássico)</option>
+            </select>
+          </div>
+          <div class="f-field"><label>Zoom: <span id="ieZoomVal">100%</span></label><input type="range" id="ieZoom" min="100" max="260" value="100" /></div>
+          <div class="f-field"><label>Mover Horizontal / Vertical (ou arraste na foto)</label>
+            <div style="display:flex; gap:8px;">
+              <input type="range" id="iePanX" min="-100" max="100" value="0" />
+              <input type="range" id="iePanY" min="-100" max="100" value="0" />
+            </div>
+          </div>
+          <div class="f-checks" style="margin:6px 0 12px;">
+            <label><input type="checkbox" id="ieGray" /> Filtro Preto &amp; Branco</label>
+          </div>
+          <div class="f-field"><label>Brilho: <span id="ieBrightVal">100%</span></label><input type="range" id="ieBright" min="50" max="180" value="100" /></div>
+          <div class="f-field"><label>Contraste: <span id="ieContVal">100%</span></label><input type="range" id="ieCont" min="50" max="200" value="100" /></div>
+          <div class="f-field"><label>Sombra (Vinheta): <span id="ieShadowVal">0%</span></label><input type="range" id="ieShadow" min="0" max="100" value="0" /></div>
+          <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="ieApplyBtn" style="flex:1;">Aplicar &amp; Enviar</button>
+            <button type="button" class="btn btn-outline" onclick="resetEditorControls()">Resetar</button>
+          </div>
+        </div>
+      </div>
     </div>
-  </main>
+  </div>
+
+  <div class="cp-toast" id="cpToast"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/supabase-config.js"></script>
@@ -343,45 +963,382 @@
     (function () {
       const url = window.GESJ_SUPABASE_URL;
       const key = window.GESJ_SUPABASE_ANON_KEY;
-      if (!url || !key) {
-        document.getElementById("configWarn").style.display = "block";
+      const isLocalDemo = (location.hostname === "localhost" || location.hostname === "127.0.0.1") && new URLSearchParams(location.search).get("demo") === "1";
+      if (isLocalDemo) {
+        document.getElementById("configWarn").style.display = "none";
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("dashBox").style.display = "grid";
+      }
+      if ((!url || !key) && !isLocalDemo) {
+        document.getElementById("configWarn").style.display = "flex";
         document.getElementById("loginBox").style.display = "none";
         return;
       }
-      const sb = window.supabase.createClient(url, key);
+      const sb = (!url || !key) ? null : window.supabase.createClient(url, key);
+
+      const TAB_TITLES = {
+        stats: "Dashboard",
+        match: "Jogo ao Vivo (Tempo Real)",
+        news: "Notícias & Camadas",
+        players: "Elenco Alvinegro",
+        site: "Site & Visual",
+        sections: "Faixas da Home",
+        contact: "Canais de Contato",
+        messages: "Mensagens Recebidas"
+      };
 
       function esc(s) {
         return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
 
-      function showStatus(el, msg, isErr) {
-        el.style.color = isErr ? "#fca5a5" : "#86efac";
-        el.textContent = msg;
-        if (!isErr) setTimeout(() => { el.textContent = ""; }, 2800);
+      function toast(msg, isErr) {
+        const t = document.getElementById("cpToast");
+        t.style.background = isErr ? "#dc2626" : "#0f172a";
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
       }
 
-      document.querySelectorAll(".adm-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".adm-tab").forEach((b) => b.classList.remove("active"));
-          document.querySelectorAll(".adm-panel").forEach((p) => p.classList.remove("active"));
-          btn.classList.add("active");
-          document.getElementById("panel-" + btn.dataset.admTab).classList.add("active");
-        });
+      window.switchTab = (tabName) => {
+        document.querySelectorAll(".cp-nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.admTab === tabName));
+        document.querySelectorAll(".cp-panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tabName));
+        document.getElementById("cpPageTitle").textContent = TAB_TITLES[tabName] || "Painel";
+        document.getElementById("cpSidebar").classList.remove("open");
+      };
+
+      document.querySelectorAll(".cp-nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.admTab));
+      });
+      document.getElementById("cpMenuToggle").addEventListener("click", () => {
+        document.getElementById("cpSidebar").classList.toggle("open");
       });
 
-      sHeroScale.addEventListener("input", () => {
-        sScaleVal.textContent = sHeroScale.value + "%";
-      });
+      sHeroScale.addEventListener("input", () => { sScaleVal.textContent = sHeroScale.value + "%"; });
 
-      async function uploadMedia(file, folder) {
-        const ext = file.name.split(".").pop();
-        const path = `${folder}/${Date.now()}.${ext}`;
-        const { error } = await sb.storage.from("gesj-media").upload(path, file);
+      async function uploadBlob(blob, folder, ext) {
+        const path = `${folder}/${Date.now()}.${ext || "jpg"}`;
+        const { error } = await sb.storage.from("gesj-media").upload(path, blob, { contentType: blob.type || "image/jpeg" });
         if (error) throw error;
         const { data } = sb.storage.from("gesj-media").getPublicUrl(path);
         return data.publicUrl;
       }
 
+      // ================= UNIVERSAL IMAGE EDITOR =================
+      let ieCtx = { img: null, urlInputId: null, previewId: null, folder: "uploads", onDone: null };
+      const ieCanvas = document.getElementById("ieCanvas");
+      const ie2d = ieCanvas.getContext("2d");
+
+      function drawEditor() {
+        if (!ieCtx.img) return;
+        const aspect = ieAspect.value;
+        const w = aspect === "1:1" ? 720 : aspect === "4:3" ? 800 : 880;
+        const h = aspect === "1:1" ? 720 : aspect === "4:3" ? 600 : 495;
+        ieCanvas.width = w;
+        ieCanvas.height = h;
+
+        const zoom = Number(ieZoom.value) / 100;
+        const panX = Number(iePanX.value) / 100;
+        const panY = Number(iePanY.value) / 100;
+        const gray = ieGray.checked ? 100 : 0;
+        const bright = Number(ieBright.value);
+        const cont = Number(ieCont.value);
+        const shadow = Number(ieShadow.value) / 100;
+
+        ieZoomVal.textContent = ieZoom.value + "%";
+        ieBrightVal.textContent = ieBright.value + "%";
+        ieContVal.textContent = ieCont.value + "%";
+        ieShadowVal.textContent = ieShadow.value + "%";
+
+        ie2d.clearRect(0, 0, w, h);
+        ie2d.fillStyle = "#060606";
+        ie2d.fillRect(0, 0, w, h);
+
+        const baseScale = Math.max(w / ieCtx.img.width, h / ieCtx.img.height) * zoom;
+        const dw = ieCtx.img.width * baseScale;
+        const dh = ieCtx.img.height * baseScale;
+        const dx = (w - dw) / 2 + panX * (w * 0.5);
+        const dy = (h - dh) / 2 + panY * (h * 0.5);
+
+        ie2d.save();
+        ie2d.filter = `grayscale(${gray}%) brightness(${bright}%) contrast(${cont}%)`;
+        ie2d.drawImage(ieCtx.img, dx, dy, dw, dh);
+        ie2d.restore();
+
+        if (shadow > 0) {
+          const grad = ie2d.createRadialGradient(w / 2, h / 2, w * 0.18, w / 2, h / 2, w * 0.72);
+          grad.addColorStop(0, "rgba(0,0,0,0)");
+          grad.addColorStop(1, `rgba(0,0,0,${(shadow * 0.85).toFixed(2)})`);
+          ie2d.fillStyle = grad;
+          ie2d.fillRect(0, 0, w, h);
+        }
+      }
+
+      window.resetEditorControls = () => {
+        ieZoom.value = 100; iePanX.value = 0; iePanY.value = 0;
+        ieGray.checked = false; ieBright.value = 100; ieCont.value = 100; ieShadow.value = 0;
+        drawEditor();
+      };
+
+      [ieAspect, ieZoom, iePanX, iePanY, ieGray, ieBright, ieCont, ieShadow].forEach((el) => {
+        el.addEventListener("input", drawEditor);
+        el.addEventListener("change", drawEditor);
+      });
+
+      // Drag to pan on canvas
+      let dragging = false, lastX = 0, lastY = 0;
+      ieCanvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+      window.addEventListener("pointerup", () => { dragging = false; });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = (e.clientX - lastX) * 0.35;
+        const dy = (e.clientY - lastY) * 0.35;
+        lastX = e.clientX; lastY = e.clientY;
+        iePanX.value = Math.max(-100, Math.min(100, Number(iePanX.value) + dx));
+        iePanY.value = Math.max(-100, Math.min(100, Number(iePanY.value) + dy));
+        drawEditor();
+      });
+
+      function openImageEditorWithSrc(src, urlInputId, previewId, folder, onDone) {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          ieCtx = { img, urlInputId, previewId, folder, onDone };
+          resetEditorControls();
+          document.getElementById("ieModal").classList.add("open");
+        };
+        img.onerror = () => toast("Não foi possível carregar a imagem para edição (CORS ou link inválido). Tente enviar o arquivo.", true);
+        img.src = src;
+      }
+
+      window.closeImageEditor = () => { document.getElementById("ieModal").classList.remove("open"); };
+
+      window.pickAndEditImage = (fileId, urlInputId, previewId, folder, onDone) => {
+        const fInput = document.getElementById(fileId);
+        fInput.value = "";
+        fInput.onchange = () => {
+          const file = fInput.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => openImageEditorWithSrc(ev.target.result, urlInputId, previewId, folder, onDone);
+          reader.readAsDataURL(file);
+        };
+        fInput.click();
+      };
+
+      window.openEditorFromUrl = (urlInputId, previewId, folder, onDone) => {
+        const val = document.getElementById(urlInputId).value.trim();
+        if (!val) { toast("Cole uma URL ou faça upload primeiro.", true); return; }
+        openImageEditorWithSrc(val, urlInputId, previewId, folder, onDone);
+      };
+
+      document.getElementById("ieApplyBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("ieApplyBtn");
+        btn.disabled = true; btn.textContent = "Enviando...";
+        try {
+          const blob = await new Promise((res) => ieCanvas.toBlob(res, "image/jpeg", 0.9));
+          const publicUrl = await uploadBlob(blob, ieCtx.folder || "edited", "jpg");
+          if (ieCtx.urlInputId) document.getElementById(ieCtx.urlInputId).value = publicUrl;
+          if (ieCtx.previewId) document.getElementById(ieCtx.previewId).src = publicUrl;
+          if (typeof ieCtx.onDone === "function") ieCtx.onDone(publicUrl);
+          closeImageEditor();
+          toast("Imagem ajustada e enviada!");
+        } catch (err) {
+          toast("Erro ao enviar imagem: " + (err.message || err), true);
+        } finally {
+          btn.disabled = false; btn.textContent = "Aplicar & Enviar";
+        }
+      });
+
+      // ================= LIVE MATCH CONSOLE =================
+      window._liveCfg = {};
+      function renderLiveConsole() {
+        const c = window._liveCfg || {};
+        const isAway = (c.match_home_away || "CASA").toUpperCase() === "FORA";
+        const oppName = c.match_opponent_name || "Adversário FC";
+        const oppLogo = c.match_opponent_logo || "./assets/img/escudo-gesj.png";
+        const gScore = Number(c.match_gesj_score ?? 0);
+        const oScore = Number(c.match_opp_score ?? 0);
+        const st = c.match_status || "upcoming";
+        const pillText = st === "live" ? (c.match_minute ? `AO VIVO • ${c.match_minute}` : "AO VIVO") : st === "finished" ? "ENCERRADO" : "PRÓXIMO JOGO";
+
+        liveBoardComp.textContent = c.match_competition || "Brasileirão Série B";
+        liveBoardMeta.textContent = `${c.match_date || ""} • ${c.match_venue || ""} (${c.match_home_away || "CASA"})`;
+        liveOppCtrlTitle.textContent = oppName;
+        liveMinute.value = c.match_minute || "";
+
+        const gesjHtml = `<div class="live-team-box"><img src="./assets/img/escudo-gesj.png" /><strong>São José</strong></div>`;
+        const oppHtml = `<div class="live-team-box"><img src="${esc(oppLogo)}" /><strong>${esc(oppName)}</strong></div>`;
+        const leftScore = isAway ? oScore : gScore;
+        const rightScore = isAway ? gScore : oScore;
+
+        liveTeamsPreview.innerHTML = `
+          ${isAway ? oppHtml : gesjHtml}
+          <div class="live-score-center">
+            <span class="live-score-num">${leftScore}</span>
+            <span class="live-pill ${esc(st)}">${esc(pillText)}</span>
+            <span class="live-score-num">${rightScore}</span>
+          </div>
+          ${isAway ? gesjHtml : oppHtml}
+        `;
+
+        // Dashboard Mini Preview
+        dashMatchComp.textContent = c.match_competition || "Brasileirão Série B";
+        dashScore.textContent = isAway ? `${oScore} × ${gScore}` : `${gScore} × ${oScore}`;
+        dashStatus.textContent = pillText;
+        dashOppName.textContent = oppName;
+        dashOppLogo.src = oppLogo;
+
+        // Events List
+        const events = Array.isArray(c.match_events) ? c.match_events : [];
+        liveEventsList.innerHTML = events.length
+          ? events.map((ev, idx) => {
+              const side = ev.team === "opp" ? oppName : "São José";
+              const label = ev.type === "goal" ? "⚽ GOL" : ev.type === "yellow" ? "🟨 Cartão Amarelo" : "🟥 Cartão Vermelho";
+              return `
+                <div class="cp-row">
+                  <div><strong>${esc(ev.minute ? ev.minute + " • " : "")}${label} — ${esc(side)}</strong>${ev.note ? `<br/><small style="color:var(--cp-muted);">${esc(ev.note)}</small>` : ""}</div>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="removeMatchEvent(${idx})">Remover</button>
+                </div>`;
+            }).join("")
+          : `<p style="color:var(--cp-muted); font-size:13px;">Nenhum lance registrado nesta partida.</p>`;
+      }
+
+      async function saveLivePatch(patch) {
+        Object.assign(window._liveCfg, patch);
+        renderLiveConsole();
+        const { error } = await sb.from("gesj_settings").upsert({ id: 1, ...patch });
+        if (error) { toast("Erro ao salvar (rode o SQL v4): " + error.message, true); return; }
+        mGesjScore.value = window._liveCfg.match_gesj_score ?? 0;
+        mOppScore.value = window._liveCfg.match_opp_score ?? 0;
+        mStatus.value = window._liveCfg.match_status || "upcoming";
+        toast("Atualizado em tempo real!");
+      }
+
+      window.setLiveStatus = (st) => {
+        saveLivePatch({ match_status: st, match_minute: liveMinute.value.trim() });
+      };
+
+      window.quickGoal = (team, delta) => {
+        const keyScore = team === "opp" ? "match_opp_score" : "match_gesj_score";
+        const cur = Number(window._liveCfg[keyScore] ?? 0);
+        const next = Math.max(0, cur + delta);
+        const events = Array.isArray(window._liveCfg.match_events) ? [...window._liveCfg.match_events] : [];
+        if (delta > 0) {
+          events.push({ type: "goal", team, minute: liveMinute.value.trim(), note: livePlayerNote.value.trim() });
+          livePlayerNote.value = "";
+        }
+        saveLivePatch({ [keyScore]: next, match_events: events, match_minute: liveMinute.value.trim() });
+      };
+
+      window.quickCard = (team, cardType) => {
+        const events = Array.isArray(window._liveCfg.match_events) ? [...window._liveCfg.match_events] : [];
+        events.push({ type: cardType, team, minute: liveMinute.value.trim(), note: livePlayerNote.value.trim() });
+        livePlayerNote.value = "";
+        saveLivePatch({ match_events: events, match_minute: liveMinute.value.trim() });
+      };
+
+      window.removeMatchEvent = (idx) => {
+        const events = Array.isArray(window._liveCfg.match_events) ? [...window._liveCfg.match_events] : [];
+        events.splice(idx, 1);
+        saveLivePatch({ match_events: events });
+      };
+
+      window.clearMatchEvents = () => {
+        if (confirm("Limpar todos os lances desta partida?")) saveLivePatch({ match_events: [] });
+      };
+
+      // ================= NEWS LAYERS BUILDER =================
+      window._newsLayers = [];
+      function renderNewsLayers() {
+        const host = document.getElementById("newsLayersList");
+        if (!window._newsLayers.length) {
+          host.innerHTML = `<p style="color:var(--cp-muted); font-size:13px;">Nenhuma camada extra ainda. Use os botões acima para adicionar blocos de texto, imagens ou botões.</p>`;
+          return;
+        }
+        host.innerHTML = window._newsLayers.map((b, i) => {
+          if (b.type === "text") {
+            return `
+              <div class="layer-card">
+                <div class="layer-head">
+                  <span class="layer-tag">Camada ${i + 1} • Texto</span>
+                  <div class="cp-row-actions">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="moveLayer(${i}, -1)">↑</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="moveLayer(${i}, 1)">↓</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="delLayer(${i})">×</button>
+                  </div>
+                </div>
+                <div class="f-field"><label>Subtítulo (opcional)</label><input type="text" value="${esc(b.subtitle || "")}" oninput="updateLayer(${i}, 'subtitle', this.value)" /></div>
+                <div class="f-field" style="margin-bottom:0;"><label>Parágrafo</label><textarea rows="3" oninput="updateLayer(${i}, 'content', this.value)">${esc(b.content || "")}</textarea></div>
+              </div>`;
+          }
+          if (b.type === "image") {
+            return `
+              <div class="layer-card">
+                <div class="layer-head">
+                  <span class="layer-tag">Camada ${i + 1} • Imagem</span>
+                  <div class="cp-row-actions">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="moveLayer(${i}, -1)">↑</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="moveLayer(${i}, 1)">↓</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="delLayer(${i})">×</button>
+                  </div>
+                </div>
+                <div class="img-picker-box" style="margin-bottom:10px;">
+                  <img id="layerPrev${i}" class="img-thumb" src="${esc(b.image || "./assets/img/hero-2026.jpg")}" alt="" />
+                  <input type="text" id="layerUrl${i}" value="${esc(b.image || "")}" placeholder="URL da imagem" style="flex:1; min-width:130px;" oninput="updateLayer(${i}, 'image', this.value)" />
+                  <input type="file" id="layerFile${i}" accept="image/*" style="display:none;" />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="pickLayerImg(${i})">Upload / Ajustar</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="editLayerImg(${i})">✂️ Filtros</button>
+                </div>
+                <div class="f-field" style="margin-bottom:0;"><label>Legenda (opcional)</label><input type="text" value="${esc(b.caption || "")}" oninput="updateLayer(${i}, 'caption', this.value)" /></div>
+              </div>`;
+          }
+          return `
+            <div class="layer-card">
+              <div class="layer-head">
+                <span class="layer-tag">Camada ${i + 1} • Botão Interativo</span>
+                <div class="cp-row-actions">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="moveLayer(${i}, -1)">↑</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="moveLayer(${i}, 1)">↓</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="delLayer(${i})">×</button>
+                </div>
+              </div>
+              <div class="f-grid">
+                <div class="f-field" style="margin-bottom:0;"><label>Texto do Botão</label><input type="text" value="${esc(b.label || "")}" placeholder="Ex: Ver Elenco Completo →" oninput="updateLayer(${i}, 'label', this.value)" /></div>
+                <div class="f-field" style="margin-bottom:0;"><label>Destino (Página ou URL)</label><input type="text" value="${esc(b.url || "")}" placeholder="./elenco ou https://..." oninput="updateLayer(${i}, 'url', this.value)" /></div>
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      window.addNewsLayer = (type) => {
+        if (type === "text") window._newsLayers.push({ type: "text", subtitle: "", content: "" });
+        else if (type === "image") window._newsLayers.push({ type: "image", image: "", caption: "" });
+        else window._newsLayers.push({ type: "button", label: "", url: "./elenco", variant: "white" });
+        renderNewsLayers();
+      };
+      window.updateLayer = (idx, field, val) => { if (window._newsLayers[idx]) window._newsLayers[idx][field] = val; };
+      window.moveLayer = (idx, dir) => {
+        const target = idx + dir;
+        if (target < 0 || target >= window._newsLayers.length) return;
+        const tmp = window._newsLayers[idx];
+        window._newsLayers[idx] = window._newsLayers[target];
+        window._newsLayers[target] = tmp;
+        renderNewsLayers();
+      };
+      window.delLayer = (idx) => { window._newsLayers.splice(idx, 1); renderNewsLayers(); };
+      window.pickLayerImg = (idx) => {
+        pickAndEditImage("layerFile" + idx, "layerUrl" + idx, "layerPrev" + idx, "news", (u) => {
+          window._newsLayers[idx].image = u;
+        });
+      };
+      window.editLayerImg = (idx) => {
+        openEditorFromUrl("layerUrl" + idx, "layerPrev" + idx, "news", (u) => {
+          window._newsLayers[idx].image = u;
+        });
+      };
+
+      // ================= REFRESH DASHBOARD =================
       async function refreshDashboard() {
         const [
           { data: news },
@@ -405,17 +1362,18 @@
         const allMessages = messages || [];
         const unreadCount = allMessages.filter((m) => !m.is_read).length;
 
-        // Stats
         const todayStr = new Date().toISOString().slice(0, 10);
-        document.getElementById("stTotalVisits").textContent = (visits || []).length;
-        document.getElementById("stTodayVisits").textContent = (visits || []).filter((v) => (v.visited_at || "").startsWith(todayStr)).length;
-        document.getElementById("stPubNews").textContent = allNews.filter((n) => n.status === "published").length;
-        document.getElementById("stActivePlayers").textContent = allPlayers.filter((p) => p.status !== "archived").length;
-        document.getElementById("stUnreadMsgs").textContent = unreadCount;
-        tabMessages.innerHTML = unreadCount > 0 ? `Mensagens <span class="adm-badge">${unreadCount}</span>` : "Mensagens";
+        stTotalVisits.textContent = (visits || []).length;
+        stTodayVisits.textContent = (visits || []).filter((v) => (v.visited_at || "").startsWith(todayStr)).length;
+        stPubNews.textContent = allNews.filter((n) => n.status === "published").length;
+        stActivePlayers.textContent = allPlayers.filter((p) => p.status !== "archived").length;
+        navMsgBadge.style.display = unreadCount > 0 ? "inline-block" : "none";
+        navMsgBadge.textContent = unreadCount;
 
-        // Settings + Match + Contact
         const cfg = (cfgRows && cfgRows[0]) || {};
+        window._liveCfg = cfg;
+        renderLiveConsole();
+
         mEnabled.checked = cfg.match_enabled !== false;
         mComp.value = cfg.match_competition || "";
         mDate.value = cfg.match_date || "";
@@ -424,7 +1382,9 @@
         mStatus.value = cfg.match_status || "upcoming";
         mOppName.value = cfg.match_opponent_name || "";
         mOppLogo.value = cfg.match_opponent_logo || "";
+        mOppPreview.src = cfg.match_opponent_logo || "./assets/img/escudo-gesj.png";
         mImage.value = cfg.match_image || "./assets/img/hero-2026.jpg";
+        mImgPreview.src = cfg.match_image || "./assets/img/hero-2026.jpg";
         mGesjScore.value = cfg.match_gesj_score ?? 0;
         mOppScore.value = cfg.match_opp_score ?? 0;
         mDetails.value = cfg.match_details || "";
@@ -453,117 +1413,84 @@
         cIgVal.value = cfg.contact_instagram || "https://instagram.com/ge.saojose";
         cFormOn.checked = cfg.contact_form_enabled !== false;
 
-        // News list + dropdown for Sections
         window._gesjNews = allNews;
-        secNewsLink.innerHTML =
-          `<option value="">— Nenhuma notícia vinculada —</option>` +
-          allNews.map((n) => `<option value="${n.id}">${esc(n.date)} — ${esc(n.title)}</option>`).join("");
-
-        document.getElementById("admNewsList").innerHTML = allNews
-          .map(
-            (n) => `
-          <div class="adm-row">
-            <div><strong>${esc(n.title)}</strong><br/><small style="color:#a1a1aa;">${esc(n.tag)} • ${esc(n.date)} • ${esc(n.status)}</small></div>
-            <div class="adm-actions">
-              <button class="btn btn-outline btn-xs" onclick="editNews(${n.id})">Editar</button>
-              <button class="btn btn-outline btn-xs" onclick="toggleNews(${n.id}, '${esc(n.status)}')">${n.status === "published" ? "Arquivar" : "Publicar"}</button>
-              <button class="btn btn-outline btn-xs" onclick="delNews(${n.id})">Apagar</button>
+        secNewsLink.innerHTML = `<option value="">— Nenhuma —</option>` + allNews.map((n) => `<option value="${n.id}">${esc(n.date)} — ${esc(n.title)}</option>`).join("");
+        admNewsList.innerHTML = allNews.map((n) => `
+          <div class="cp-row">
+            <div><strong>${esc(n.title)}</strong><br/><small style="color:var(--cp-muted);">${esc(n.tag)} • ${esc(n.date)} • ${esc(n.status)} • ${(n.blocks || []).length} camadas</small></div>
+            <div class="cp-row-actions">
+              <button class="btn btn-outline btn-sm" onclick="editNews(${n.id})">Editar</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleNews(${n.id}, '${esc(n.status)}')">${n.status === "published" ? "Arquivar" : "Publicar"}</button>
+              <button class="btn btn-danger btn-sm" onclick="delNews(${n.id})">Apagar</button>
             </div>
-          </div>`
-          )
-          .join("");
+          </div>`).join("");
 
-        // Players list
         window._gesjPlayers = allPlayers;
-        document.getElementById("admPlayersList").innerHTML = allPlayers
-          .map(
-            (p) => `
-          <div class="adm-row">
-            <div><strong>#${esc(p.number)} ${esc(p.name)}</strong><br/><small style="color:#a1a1aa;">${esc(p.pos)} • ${esc(p.role)} • ${esc(p.status || "active")}</small></div>
-            <div class="adm-actions">
-              <button class="btn btn-outline btn-xs" onclick="editPlayer(${p.id})">Editar</button>
-              <button class="btn btn-outline btn-xs" onclick="togglePlayer(${p.id}, '${esc(p.status || "active")}')">${p.status === "archived" ? "Ativar" : "Arquivar"}</button>
-              <button class="btn btn-outline btn-xs" onclick="delPlayer(${p.id})">Apagar</button>
+        admPlayersList.innerHTML = allPlayers.map((p) => `
+          <div class="cp-row">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="${esc(p.photo || "./assets/img/escudo-gesj.png")}" class="img-thumb" style="width:40px;height:40px;" />
+              <div><strong>#${esc(p.number)} ${esc(p.name)}</strong><br/><small style="color:var(--cp-muted);">${esc(p.pos)} • ${esc(p.role)} • ${esc(p.status || "active")}</small></div>
             </div>
-          </div>`
-          )
-          .join("");
+            <div class="cp-row-actions">
+              <button class="btn btn-outline btn-sm" onclick="editPlayer(${p.id})">Editar</button>
+              <button class="btn btn-outline btn-sm" onclick="togglePlayer(${p.id}, '${esc(p.status || "active")}')">${p.status === "archived" ? "Ativar" : "Arquivar"}</button>
+              <button class="btn btn-danger btn-sm" onclick="delPlayer(${p.id})">Apagar</button>
+            </div>
+          </div>`).join("");
 
-        // Sections list
         window._gesjSections = allSections;
-        document.getElementById("admSectionsList").innerHTML = allSections.length
-          ? allSections
-              .map(
-                (s) => `
-            <div class="adm-row">
-              <div>
-                <strong>#${esc(s.sort_order)} — ${esc(s.title)}</strong><br/>
-                <small style="color:#a1a1aa;">Estilo: ${esc(s.style_variant)} • ${s.enabled ? "Visível" : "Oculta"}${s.featured_news_id ? " • Notícia #" + esc(s.featured_news_id) : ""}</small>
-              </div>
-              <div class="adm-actions">
-                <button class="btn btn-outline btn-xs" onclick="editSection(${s.id})">Editar</button>
-                <button class="btn btn-outline btn-xs" onclick="toggleSection(${s.id}, ${Boolean(s.enabled)})">${s.enabled ? "Ocultar" : "Exibir"}</button>
-                <button class="btn btn-outline btn-xs" onclick="delSection(${s.id})">Apagar</button>
-              </div>
-            </div>`
-              )
-              .join("")
-          : `<p style="color:#a1a1aa; font-size:14px;">Nenhuma faixa extra cadastrada ainda. Use o formulário acima para criar uma.</p>`;
+        admSectionsList.innerHTML = allSections.map((s) => `
+          <div class="cp-row">
+            <div><strong>#${esc(s.sort_order)} — ${esc(s.title)}</strong><br/><small style="color:var(--cp-muted);">${esc(s.style_variant)} • ${s.enabled ? "Visível" : "Oculta"}</small></div>
+            <div class="cp-row-actions">
+              <button class="btn btn-outline btn-sm" onclick="editSection(${s.id})">Editar</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleSection(${s.id}, ${Boolean(s.enabled)})">${s.enabled ? "Ocultar" : "Exibir"}</button>
+              <button class="btn btn-danger btn-sm" onclick="delSection(${s.id})">Apagar</button>
+            </div>
+          </div>`).join("") || `<p style="color:var(--cp-muted); font-size:13px;">Nenhuma faixa extra cadastrada.</p>`;
 
-        // Messages list
         window._gesjMessages = allMessages;
-        document.getElementById("admMessagesList").innerHTML = allMessages.length
-          ? allMessages
-              .map(
-                (m) => `
-            <div class="adm-row ${m.is_read ? "" : "unread"}">
-              <div>
-                <strong>${esc(m.subject)}</strong> ${m.is_read ? "" : '<span class="adm-badge">NOVA</span>'}<br/>
-                <small style="color:#a1a1aa;">
-                  De: ${esc(m.sender_name)} (${esc(m.sender_email)})${m.sender_phone ? " • Tel: " + esc(m.sender_phone) : ""} • ${new Date(m.created_at).toLocaleString("pt-BR")}
-                </small>
-                <div class="adm-msg-body">${esc(m.message)}</div>
-              </div>
-              <div class="adm-actions">
-                <button class="btn btn-outline btn-xs" onclick="toggleMsgRead(${m.id}, ${Boolean(m.is_read)})">${m.is_read ? "Marcar Não Lida" : "Marcar Lida"}</button>
-                <button class="btn btn-outline btn-xs" onclick="delMessage(${m.id})">Apagar</button>
-              </div>
-            </div>`
-              )
-              .join("")
-          : `<p style="color:#a1a1aa; font-size:14px;">Nenhuma mensagem recebida ainda.</p>`;
+        admMessagesList.innerHTML = allMessages.map((m) => `
+          <div class="cp-row ${m.is_read ? "" : "unread"}">
+            <div>
+              <strong>${esc(m.subject)}</strong> ${m.is_read ? "" : '<span class="cp-badge">NOVA</span>'}<br/>
+              <small style="color:var(--cp-muted);">De: ${esc(m.sender_name)} (${esc(m.sender_email)})${m.sender_phone ? " • Tel: " + esc(m.sender_phone) : ""} • ${new Date(m.created_at).toLocaleString("pt-BR")}</small>
+              <div style="margin-top:8px; font-size:14px; white-space:pre-line;">${esc(m.message)}</div>
+            </div>
+            <div class="cp-row-actions">
+              <button class="btn btn-outline btn-sm" onclick="toggleMsgRead(${m.id}, ${Boolean(m.is_read)})">${m.is_read ? "Marcar Não Lida" : "Marcar Lida"}</button>
+              <button class="btn btn-danger btn-sm" onclick="delMessage(${m.id})">Apagar</button>
+            </div>
+          </div>`).join("") || `<p style="color:var(--cp-muted); font-size:13px;">Nenhuma mensagem recebida ainda.</p>`;
+
+        renderNewsLayers();
       }
 
-      // Row actions
+      // Row Actions
       window.editNews = (id) => {
         const n = window._gesjNews.find((x) => x.id === id);
         if (!n) return;
         newsId.value = n.id; newsTitle.value = n.title; newsTag.value = n.tag;
-        newsDate.value = n.date; newsImgUrl.value = n.image; newsSummary.value = n.summary; newsBody.value = n.body || "";
+        newsDate.value = n.date; newsImgUrl.value = n.image || ""; newsCoverPreview.src = n.image || "./assets/img/hero-2026.jpg";
+        newsSummary.value = n.summary; newsBody.value = n.body || "";
+        window._newsLayers = Array.isArray(n.blocks) ? JSON.parse(JSON.stringify(n.blocks)) : [];
+        renderNewsLayers();
         window.scrollTo({ top: 0, behavior: "smooth" });
       };
-      window.toggleNews = async (id, cur) => {
-        await sb.from("gesj_news").update({ status: cur === "published" ? "archived" : "published" }).eq("id", id);
-        refreshDashboard();
-      };
-      window.delNews = async (id) => {
-        if (confirm("Apagar notícia?")) { await sb.from("gesj_news").delete().eq("id", id); refreshDashboard(); }
-      };
+      window.toggleNews = async (id, cur) => { await sb.from("gesj_news").update({ status: cur === "published" ? "archived" : "published" }).eq("id", id); refreshDashboard(); };
+      window.delNews = async (id) => { if (confirm("Apagar notícia?")) { await sb.from("gesj_news").delete().eq("id", id); refreshDashboard(); } };
 
       window.editPlayer = (id) => {
         const p = window._gesjPlayers.find((x) => x.id === id);
         if (!p) return;
         playerId.value = p.id; pName.value = p.name; pNum.value = p.number; pPos.value = p.pos;
-        pRole.value = p.role; pAge.value = p.age || ""; pFoot.value = p.foot || "Direito"; pPhotoUrl.value = p.photo || "";
+        pRole.value = p.role; pAge.value = p.age || ""; pFoot.value = p.foot || "Direito";
+        pPhotoUrl.value = p.photo || ""; pPhotoPreview.src = p.photo || "./assets/img/escudo-gesj.png";
         window.scrollTo({ top: 0, behavior: "smooth" });
       };
-      window.togglePlayer = async (id, cur) => {
-        await sb.from("gesj_players").update({ status: cur === "archived" ? "active" : "archived" }).eq("id", id);
-        refreshDashboard();
-      };
-      window.delPlayer = async (id) => {
-        if (confirm("Apagar jogador?")) { await sb.from("gesj_players").delete().eq("id", id); refreshDashboard(); }
-      };
+      window.togglePlayer = async (id, cur) => { await sb.from("gesj_players").update({ status: cur === "archived" ? "active" : "archived" }).eq("id", id); refreshDashboard(); };
+      window.delPlayer = async (id) => { if (confirm("Apagar jogador?")) { await sb.from("gesj_players").delete().eq("id", id); refreshDashboard(); } };
 
       window.editSection = (id) => {
         const s = window._gesjSections.find((x) => x.id === id);
@@ -571,181 +1498,166 @@
         secId.value = s.id; secEnabled.checked = Boolean(s.enabled); secOrder.value = s.sort_order || 1;
         secStyle.value = s.style_variant || "dark"; secKicker.value = s.kicker || ""; secTitle.value = s.title || "";
         secBody.value = s.body || ""; secBtnText.value = s.btn_text || ""; secBtnUrl.value = s.btn_url || "";
-        secImgUrl.value = s.image || ""; secNewsLink.value = s.featured_news_id || "";
+        secImgUrl.value = s.image || ""; secImgPreview.src = s.image || "./assets/img/hero-2026.jpg"; secNewsLink.value = s.featured_news_id || "";
         window.scrollTo({ top: 0, behavior: "smooth" });
       };
-      window.toggleSection = async (id, cur) => {
-        await sb.from("gesj_sections").update({ enabled: !cur }).eq("id", id);
-        refreshDashboard();
-      };
-      window.delSection = async (id) => {
-        if (confirm("Apagar esta faixa?")) { await sb.from("gesj_sections").delete().eq("id", id); refreshDashboard(); }
-      };
-
-      window.toggleMsgRead = async (id, cur) => {
-        await sb.from("gesj_messages").update({ is_read: !cur }).eq("id", id);
-        refreshDashboard();
-      };
-      window.delMessage = async (id) => {
-        if (confirm("Apagar mensagem?")) { await sb.from("gesj_messages").delete().eq("id", id); refreshDashboard(); }
-      };
+      window.toggleSection = async (id, cur) => { await sb.from("gesj_sections").update({ enabled: !cur }).eq("id", id); refreshDashboard(); };
+      window.delSection = async (id) => { if (confirm("Apagar faixa?")) { await sb.from("gesj_sections").delete().eq("id", id); refreshDashboard(); } };
+      window.toggleMsgRead = async (id, cur) => { await sb.from("gesj_messages").update({ is_read: !cur }).eq("id", id); refreshDashboard(); };
+      window.delMessage = async (id) => { if (confirm("Apagar mensagem?")) { await sb.from("gesj_messages").delete().eq("id", id); refreshDashboard(); } };
 
       // Forms
       matchForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        try {
-          let oppLogo = mOppLogo.value.trim();
-          let matchImg = mImage.value.trim() || "./assets/img/hero-2026.jpg";
-          if (mOppFile.files[0]) oppLogo = await uploadMedia(mOppFile.files[0], "opponents");
-          if (mImgFile.files[0]) matchImg = await uploadMedia(mImgFile.files[0], "matches");
-          const { error } = await sb.from("gesj_settings").upsert({
-            id: 1, match_enabled: mEnabled.checked, match_competition: mComp.value, match_date: mDate.value,
-            match_venue: mVenue.value, match_home_away: mHomeAway.value, match_status: mStatus.value,
-            match_opponent_name: mOppName.value, match_opponent_logo: oppLogo, match_image: matchImg,
-            match_gesj_score: Number(mGesjScore.value) || 0, match_opp_score: Number(mOppScore.value) || 0,
-            match_details: mDetails.value
-          });
-          if (error) throw error;
-          mOppLogo.value = oppLogo; mImage.value = matchImg;
-          showStatus(mSavedMsg, "Próximo jogo salvo com sucesso!", false);
-        } catch (err) {
-          showStatus(mSavedMsg, "Erro ao salvar: " + (err.message || err), true);
-        }
+        const patch = {
+          match_enabled: mEnabled.checked, match_competition: mComp.value, match_date: mDate.value,
+          match_venue: mVenue.value, match_home_away: mHomeAway.value, match_status: mStatus.value,
+          match_opponent_name: mOppName.value, match_opponent_logo: mOppLogo.value.trim(),
+          match_image: mImage.value.trim() || "./assets/img/hero-2026.jpg",
+          match_gesj_score: Number(mGesjScore.value) || 0, match_opp_score: Number(mOppScore.value) || 0,
+          match_details: mDetails.value
+        };
+        const { error } = await sb.from("gesj_settings").upsert({ id: 1, ...patch });
+        if (error) { toast("Erro: " + error.message, true); return; }
+        Object.assign(window._liveCfg, patch);
+        renderLiveConsole();
+        toast("Configurações do jogo salvas!");
       });
+
+      newsForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = {
+          title: newsTitle.value, tag: newsTag.value, date: newsDate.value,
+          image: newsImgUrl.value.trim() || "./assets/img/hero-2026.jpg",
+          summary: newsSummary.value, body: newsBody.value,
+          blocks: window._newsLayers, status: "published"
+        };
+        const res = newsId.value
+          ? await sb.from("gesj_news").update(payload).eq("id", Number(newsId.value))
+          : await sb.from("gesj_news").insert(payload);
+        if (res.error) { toast("Erro ao salvar (rode o SQL v4): " + res.error.message, true); return; }
+        e.target.reset(); newsId.value = ""; newsDate.valueAsDate = new Date();
+        window._newsLayers = []; newsCoverPreview.src = "./assets/img/hero-2026.jpg";
+        toast("Notícia salva!");
+        refreshDashboard();
+      });
+      btnCancelNews.addEventListener("click", () => {
+        newsForm.reset(); newsId.value = ""; newsDate.valueAsDate = new Date();
+        window._newsLayers = []; newsCoverPreview.src = "./assets/img/hero-2026.jpg"; renderNewsLayers();
+      });
+
+      playerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = {
+          name: pName.value, number: Number(pNum.value), pos: pPos.value, role: pRole.value,
+          age: Number(pAge.value) || null, foot: pFoot.value,
+          photo: pPhotoUrl.value.trim() || null, status: "active"
+        };
+        const res = playerId.value
+          ? await sb.from("gesj_players").update(payload).eq("id", Number(playerId.value))
+          : await sb.from("gesj_players").insert(payload);
+        if (res.error) { toast("Erro: " + res.error.message, true); return; }
+        e.target.reset(); playerId.value = ""; pPhotoPreview.src = "./assets/img/escudo-gesj.png";
+        toast("Jogador salvo!");
+        refreshDashboard();
+      });
+      btnCancelPlayer.addEventListener("click", () => { playerForm.reset(); playerId.value = ""; pPhotoPreview.src = "./assets/img/escudo-gesj.png"; });
 
       siteForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        try {
-          const { error } = await sb.from("gesj_settings").upsert({
-            id: 1,
-            hero_kicker: sKicker.value,
-            hero_pretitle: sPretitle.value,
-            hero_title: sTitle.value,
-            hero_font: sHeroFont.value,
-            hero_title_scale: Number(sHeroScale.value) || 100,
-            hero_bold: sHeroBold.checked,
-            hero_italic: sHeroItalic.checked,
-            bg_color: sBgColor.value,
-            text_color: sTextColor.value,
-            marquee_enabled: sMarqueeEnabled.checked,
-            marquee_text: sMarquee.value,
-            effects_enabled: sEffects.checked,
-            animations_enabled: sEffects.checked
-          });
-          if (error) throw error;
-          showStatus(sSavedMsg, "Visual do site salvo!", false);
-        } catch (err) {
-          showStatus(sSavedMsg, "Erro ao salvar (rode o SQL v3): " + (err.message || err), true);
-        }
-      });
-
-      contactCfgForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        try {
-          const { error } = await sb.from("gesj_settings").upsert({
-            id: 1,
-            contact_whatsapp_enabled: cWaOn.checked,
-            contact_whatsapp: cWaVal.value.trim(),
-            contact_email_enabled: cEmOn.checked,
-            contact_email: cEmVal.value.trim(),
-            contact_channel_enabled: cChOn.checked,
-            contact_channel_url: cChVal.value.trim(),
-            contact_instagram_enabled: cIgOn.checked,
-            contact_instagram: cIgVal.value.trim(),
-            contact_form_enabled: cFormOn.checked
-          });
-          if (error) throw error;
-          showStatus(cSavedMsg, "Configurações de contato salvas!", false);
-        } catch (err) {
-          showStatus(cSavedMsg, "Erro ao salvar (rode o SQL v3): " + (err.message || err), true);
-        }
+        const { error } = await sb.from("gesj_settings").upsert({
+          id: 1, hero_kicker: sKicker.value, hero_pretitle: sPretitle.value, hero_title: sTitle.value,
+          hero_font: sHeroFont.value, hero_title_scale: Number(sHeroScale.value) || 100,
+          hero_bold: sHeroBold.checked, hero_italic: sHeroItalic.checked,
+          bg_color: sBgColor.value, text_color: sTextColor.value,
+          marquee_enabled: sMarqueeEnabled.checked, marquee_text: sMarquee.value,
+          effects_enabled: sEffects.checked, animations_enabled: sEffects.checked
+        });
+        if (error) { toast("Erro: " + error.message, true); return; }
+        toast("Visual do site salvo!");
       });
 
       sectionForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        try {
-          let img = secImgUrl.value.trim();
-          if (secFile.files[0]) img = await uploadMedia(secFile.files[0], "sections");
-          const payload = {
-            sort_order: Number(secOrder.value) || 1,
-            enabled: secEnabled.checked,
-            style_variant: secStyle.value,
-            kicker: secKicker.value.trim(),
-            title: secTitle.value.trim(),
-            body: secBody.value.trim(),
-            image: img,
-            btn_text: secBtnText.value.trim(),
-            btn_url: secBtnUrl.value.trim(),
-            featured_news_id: secNewsLink.value ? Number(secNewsLink.value) : null
-          };
-          const res = secId.value
-            ? await sb.from("gesj_sections").update(payload).eq("id", Number(secId.value))
-            : await sb.from("gesj_sections").insert(payload);
-          if (res.error) throw res.error;
-          sectionForm.reset(); secId.value = ""; secEnabled.checked = true; secOrder.value = 1;
-          showStatus(secSavedMsg, "Faixa salva!", false);
-          refreshDashboard();
-        } catch (err) {
-          showStatus(secSavedMsg, "Erro (rode o SQL v3): " + (err.message || err), true);
-        }
+        const payload = {
+          sort_order: Number(secOrder.value) || 1, enabled: secEnabled.checked, style_variant: secStyle.value,
+          kicker: secKicker.value.trim(), title: secTitle.value.trim(), body: secBody.value.trim(),
+          image: secImgUrl.value.trim(), btn_text: secBtnText.value.trim(), btn_url: secBtnUrl.value.trim(),
+          featured_news_id: secNewsLink.value ? Number(secNewsLink.value) : null
+        };
+        const res = secId.value
+          ? await sb.from("gesj_sections").update(payload).eq("id", Number(secId.value))
+          : await sb.from("gesj_sections").insert(payload);
+        if (res.error) { toast("Erro: " + res.error.message, true); return; }
+        sectionForm.reset(); secId.value = ""; secEnabled.checked = true; secOrder.value = 1;
+        toast("Faixa salva!");
+        refreshDashboard();
       });
       btnCancelSec.addEventListener("click", () => { sectionForm.reset(); secId.value = ""; secEnabled.checked = true; secOrder.value = 1; });
 
-      newsForm.addEventListener("submit", async (e) => {
+      contactCfgForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        try {
-          let img = newsImgUrl.value.trim() || "./assets/img/hero-2026.jpg";
-          if (newsFile.files[0]) img = await uploadMedia(newsFile.files[0], "news");
-          const payload = { title: newsTitle.value, tag: newsTag.value, date: newsDate.value, image: img, summary: newsSummary.value, body: newsBody.value, status: "published" };
-          const res = newsId.value
-            ? await sb.from("gesj_news").update(payload).eq("id", Number(newsId.value))
-            : await sb.from("gesj_news").insert(payload);
-          if (res.error) throw res.error;
-          e.target.reset(); newsId.value = ""; newsDate.valueAsDate = new Date();
-          showStatus(newsSavedMsg, "Notícia salva!", false);
-          refreshDashboard();
-        } catch (err) {
-          showStatus(newsSavedMsg, "Erro: " + (err.message || err), true);
-        }
+        const { error } = await sb.from("gesj_settings").upsert({
+          id: 1, contact_whatsapp_enabled: cWaOn.checked, contact_whatsapp: cWaVal.value.trim(),
+          contact_email_enabled: cEmOn.checked, contact_email: cEmVal.value.trim(),
+          contact_channel_enabled: cChOn.checked, contact_channel_url: cChVal.value.trim(),
+          contact_instagram_enabled: cIgOn.checked, contact_instagram: cIgVal.value.trim(),
+          contact_form_enabled: cFormOn.checked
+        });
+        if (error) { toast("Erro: " + error.message, true); return; }
+        toast("Configurações de contato salvas!");
       });
-      btnCancelNews.addEventListener("click", () => { newsForm.reset(); newsId.value = ""; newsDate.valueAsDate = new Date(); });
-
-      playerForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        try {
-          let photo = pPhotoUrl.value.trim() || null;
-          if (pFile.files[0]) photo = await uploadMedia(pFile.files[0], "players");
-          const payload = { name: pName.value, number: Number(pNum.value), pos: pPos.value, role: pRole.value, age: Number(pAge.value) || null, foot: pFoot.value, photo, status: "active" };
-          const res = playerId.value
-            ? await sb.from("gesj_players").update(payload).eq("id", Number(playerId.value))
-            : await sb.from("gesj_players").insert(payload);
-          if (res.error) throw res.error;
-          e.target.reset(); playerId.value = "";
-          showStatus(playerSavedMsg, "Jogador salvo!", false);
-          refreshDashboard();
-        } catch (err) {
-          showStatus(playerSavedMsg, "Erro: " + (err.message || err), true);
-        }
-      });
-      btnCancelPlayer.addEventListener("click", () => { playerForm.reset(); playerId.value = ""; });
 
       loginForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const { error } = await sb.auth.signInWithPassword({ email: loginEmail.value, password: loginPass.value });
         if (error) { loginMsg.textContent = "Erro: " + error.message; return; }
-        checkAuth();
+        if (!isLocalDemo) checkAuth();
+      else {
+        newsDate.valueAsDate = new Date();
+        window._liveCfg = {
+          match_competition: "Brasileirão Série B • Rodada 01",
+          match_date: "Sábado • 16:00",
+          match_venue: "Estádio 19 de Março",
+          match_home_away: "CASA",
+          match_status: "live",
+          match_minute: "34' 1ºT",
+          match_opponent_name: "Adversário FC",
+          match_gesj_score: 2,
+          match_opp_score: 1,
+          match_events: [{ type: "goal", team: "gesj", minute: "18", note: "Everton Ribeiro" }]
+        };
+        renderLiveConsole();
+        renderNewsLayers();
+      }
       });
       btnLogout.addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
 
       async function checkAuth() {
         const { data: { session } } = await sb.auth.getSession();
         const ok = Boolean(session);
-        loginBox.style.display = ok ? "none" : "block";
-        dashBox.style.display = ok ? "block" : "none";
-        btnLogout.style.display = ok ? "inline-flex" : "none";
+        loginBox.style.display = ok ? "none" : "flex";
+        dashBox.style.display = ok ? "grid" : "none";
         if (ok) { newsDate.valueAsDate = new Date(); refreshDashboard(); }
       }
-      checkAuth();
+      if (!isLocalDemo) checkAuth();
+      else {
+        newsDate.valueAsDate = new Date();
+        window._liveCfg = {
+          match_competition: "Brasileirão Série B • Rodada 01",
+          match_date: "Sábado • 16:00",
+          match_venue: "Estádio 19 de Março",
+          match_home_away: "CASA",
+          match_status: "live",
+          match_minute: "34' 1ºT",
+          match_opponent_name: "Adversário FC",
+          match_gesj_score: 2,
+          match_opp_score: 1,
+          match_events: [{ type: "goal", team: "gesj", minute: "18", note: "Everton Ribeiro" }]
+        };
+        renderLiveConsole();
+        renderNewsLayers();
+      }
     })();
   </script>
 </body>

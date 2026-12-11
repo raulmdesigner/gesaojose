@@ -475,6 +475,14 @@ html.gesj-pre-transition::before {
 }
 .cf-field input:focus, .cf-field textarea:focus { border-color: #fff; }
 
+/* News Layer Blocks */
+.art-block-text { margin: 22px 0; }
+.art-block-subtitle { font-family: 'Anton', sans-serif; font-size: 26px; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 10px; color: #fff; }
+.art-block-figure { margin: 28px 0; border: 1px solid var(--border); background: #0b0b0e; }
+.art-block-img { width: 100%; max-height: 520px; object-fit: cover; display: block; }
+.art-block-caption { padding: 10px 14px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); }
+.art-block-btn-wrap { margin: 26px 0; }
+
 /* Disable Effects mode */
 body.no-effects .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 body.no-effects .marquee-track { animation: none !important; }
