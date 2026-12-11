@@ -627,8 +627,9 @@
           <div class="live-teams" id="liveTeamsPreview"></div>
 
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px;">
-            <input type="text" id="liveMinute" placeholder="Minuto (ex: 34' 1ºT)" style="padding:9px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:#fff; width:165px; font-size:13px;" />
-            <input type="text" id="livePlayerNote" placeholder="Autor do gol / cartão (opcional)" style="padding:9px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:#fff; flex:1; min-width:180px; font-size:13px;" />
+            <input type="text" id="liveMinute" placeholder="Minuto (ex: 34' 1ºT)" style="padding:9px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:#fff; width:155px; font-size:13px;" />
+            <input type="text" id="livePlayerNote" list="squadNamesList" placeholder="Quem fez o gol / levou cartão? (digite ou escolha)" style="padding:9px 12px; border-radius:10px; border:1px solid rgba(20,184,166,0.6); background:rgba(255,255,255,0.14); color:#fff; flex:1; min-width:210px; font-size:13px;" />
+            <datalist id="squadNamesList"></datalist>
             <button type="button" class="btn btn-outline btn-sm" onclick="setLiveStatus('upcoming')">Pré-Jogo</button>
             <button type="button" class="btn btn-red btn-sm" onclick="setLiveStatus('live')">Ao Vivo</button>
             <button type="button" class="btn btn-dark btn-sm" style="border-color:rgba(255,255,255,0.3);" onclick="setLiveStatus('finished')">Encerrado</button>
@@ -708,8 +709,49 @@
               </div>
             </div>
             <div class="f-field"><label>Texto de "Mais Detalhes"</label><textarea id="mDetails" rows="3"></textarea></div>
-            <button type="submit" class="btn btn-primary">Salvar Configurações do Jogo</button>
+            <button type="submit" class="btn btn-primary">Salvar Barra da Home</button>
           </form>
+        </div>
+
+        <div class="cp-card">
+          <div class="cp-card-head">
+            <div>
+              <div class="cp-card-title">Agenda Completa de Partidas (/partidas)</div>
+              <div class="cp-card-sub">Cadastre próximos jogos e resultados anteriores. Clique em "Jogar na Barra" para transmitir em tempo real.</div>
+            </div>
+          </div>
+          <form id="schedForm">
+            <input type="hidden" id="schId" />
+            <div class="f-checks">
+              <label><input type="checkbox" id="schFeatured" /> Destacar como jogo principal no site</label>
+            </div>
+            <div class="f-grid">
+              <div class="f-field"><label>Competição / Rodada *</label><input type="text" id="schComp" placeholder="Ex: Brasileirão Série B • Rodada 03" required /></div>
+              <div class="f-field"><label>Data &amp; Hora *</label><input type="text" id="schDate" placeholder="Ex: Domingo • 16:00" required /></div>
+              <div class="f-field"><label>Estádio / Local</label><input type="text" id="schVenue" value="Estádio 19 de Março" /></div>
+              <div class="f-field"><label>Mando</label><select id="schHomeAway"><option value="CASA">CASA</option><option value="FORA">FORA</option></select></div>
+              <div class="f-field"><label>Status</label><select id="schStatus"><option value="upcoming">Próximo Jogo</option><option value="live">Ao Vivo</option><option value="finished">Já Aconteceu (Encerrado)</option></select></div>
+              <div class="f-field"><label>Ordem na Lista</label><input type="number" id="schOrder" value="1" /></div>
+              <div class="f-field"><label>Nome do Adversário *</label><input type="text" id="schOppName" required /></div>
+              <div class="f-field">
+                <label>Logo do Adversário</label>
+                <div class="img-picker-box">
+                  <img id="schOppPreview" class="img-thumb" src="./assets/img/escudo-gesj.png" alt="" />
+                  <input type="text" id="schOppLogo" placeholder="URL da logo" style="flex:1; min-width:120px;" />
+                  <input type="file" id="schOppFile" accept="image/*" style="display:none;" />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="pickAndEditImage('schOppFile', 'schOppLogo', 'schOppPreview', 'opponents')">Upload / Ajustar</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openEditorFromUrl('schOppLogo', 'schOppPreview', 'opponents')">✂️ Filtros</button>
+                </div>
+              </div>
+              <div class="f-field"><label>Placar São José</label><input type="number" id="schGesjScore" value="0" min="0" /></div>
+              <div class="f-field"><label>Placar Adversário</label><input type="number" id="schOppScore" value="0" min="0" /></div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button type="submit" class="btn btn-primary">Salvar Partida na Agenda</button>
+              <button type="button" id="btnCancelSched" class="btn btn-outline">Limpar</button>
+            </div>
+          </form>
+          <div class="cp-list" id="admMatchesList"></div>
         </div>
       </section>
 
@@ -1208,7 +1250,20 @@
         Object.assign(window._liveCfg, patch);
         renderLiveConsole();
         const { error } = await sb.from("gesj_settings").upsert({ id: 1, ...patch });
-        if (error) { toast("Erro ao salvar (rode o SQL v4): " + error.message, true); return; }
+        if (error) { toast("Erro ao salvar (rode o SQL v4/v5): " + error.message, true); return; }
+        // Sync live update with featured/live row in gesj_matches if present
+        const activeMatch = (window._gesjMatches || []).find((m) => m.status === "live" || m.is_featured);
+        if (activeMatch) {
+          const matchPatch = {};
+          if (patch.match_gesj_score !== undefined) matchPatch.gesj_score = patch.match_gesj_score;
+          if (patch.match_opp_score !== undefined) matchPatch.opp_score = patch.match_opp_score;
+          if (patch.match_status !== undefined) matchPatch.status = patch.match_status;
+          if (patch.match_minute !== undefined) matchPatch.minute = patch.match_minute;
+          if (patch.match_events !== undefined) matchPatch.events = patch.match_events;
+          if (Object.keys(matchPatch).length) {
+            await sb.from("gesj_matches").update(matchPatch).eq("id", activeMatch.id);
+          }
+        }
         mGesjScore.value = window._liveCfg.match_gesj_score ?? 0;
         mOppScore.value = window._liveCfg.match_opp_score ?? 0;
         mStatus.value = window._liveCfg.match_status || "upcoming";
@@ -1346,15 +1401,20 @@
           { data: cfgRows },
           { data: visits },
           { data: sections },
-          { data: messages }
+          { data: messages },
+          { data: matches }
         ] = await Promise.all([
           sb.from("gesj_news").select("*").order("date", { ascending: false }),
           sb.from("gesj_players").select("*").order("number", { ascending: true }),
           sb.from("gesj_settings").select("*").eq("id", 1),
           sb.from("gesj_visits").select("visited_at"),
           sb.from("gesj_sections").select("*").order("sort_order", { ascending: true }),
-          sb.from("gesj_messages").select("*").order("created_at", { ascending: false })
+          sb.from("gesj_messages").select("*").order("created_at", { ascending: false }),
+          sb.from("gesj_matches").select("*").order("sort_order", { ascending: true }).order("id", { ascending: false })
         ]);
+
+        const allMatches = matches || [];
+        window._gesjMatches = allMatches;
 
         const allNews = news || [];
         const allPlayers = players || [];
@@ -1426,6 +1486,23 @@
           </div>`).join("");
 
         window._gesjPlayers = allPlayers;
+        const squadDL = document.getElementById("squadNamesList");
+        if (squadDL) {
+          squadDL.innerHTML = allPlayers.filter((p) => p.status !== "archived").map((p) => `<option value="${esc(p.name)}"></option>`).join("");
+        }
+
+        admMatchesList.innerHTML = allMatches.map((m) => `
+          <div class="cp-row">
+            <div>
+              <strong>${esc(m.home_away === "FORA" ? `${m.opponent_name} × São José` : `São José × ${m.opponent_name}`)} ${m.status !== "upcoming" ? `(${esc(m.gesj_score)} × ${esc(m.opp_score)})` : ""}</strong><br/>
+              <small style="color:var(--cp-muted);">${esc(m.competition)} • ${esc(m.match_date)} • ${esc(m.status)}${m.is_featured ? " • ⭐ Destaque" : ""}</small>
+            </div>
+            <div class="cp-row-actions">
+              <button class="btn btn-primary btn-sm" onclick="pushMatchToBar(${m.id})">⭐ Jogar na Barra</button>
+              <button class="btn btn-outline btn-sm" onclick="editMatchRow(${m.id})">Editar</button>
+              <button class="btn btn-danger btn-sm" onclick="delMatchRow(${m.id})">Apagar</button>
+            </div>
+          </div>`).join("") || `<p style="color:var(--cp-muted); font-size:13px;">Nenhuma partida cadastrada na agenda (rode o SQL v5).</p>`;
         admPlayersList.innerHTML = allPlayers.map((p) => `
           <div class="cp-row">
             <div style="display:flex; align-items:center; gap:10px;">
@@ -1505,6 +1582,68 @@
       window.delSection = async (id) => { if (confirm("Apagar faixa?")) { await sb.from("gesj_sections").delete().eq("id", id); refreshDashboard(); } };
       window.toggleMsgRead = async (id, cur) => { await sb.from("gesj_messages").update({ is_read: !cur }).eq("id", id); refreshDashboard(); };
       window.delMessage = async (id) => { if (confirm("Apagar mensagem?")) { await sb.from("gesj_messages").delete().eq("id", id); refreshDashboard(); } };
+
+      window.editMatchRow = (id) => {
+        const m = (window._gesjMatches || []).find((x) => x.id === id);
+        if (!m) return;
+        schId.value = m.id; schFeatured.checked = Boolean(m.is_featured);
+        schComp.value = m.competition || ""; schDate.value = m.match_date || "";
+        schVenue.value = m.venue || ""; schHomeAway.value = m.home_away || "CASA";
+        schStatus.value = m.status || "upcoming"; schOrder.value = m.sort_order ?? 1;
+        schOppName.value = m.opponent_name || ""; schOppLogo.value = m.opponent_logo || "";
+        schOppPreview.src = m.opponent_logo || "./assets/img/escudo-gesj.png";
+        schGesjScore.value = m.gesj_score ?? 0; schOppScore.value = m.opp_score ?? 0;
+        schedForm.scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+      window.delMatchRow = async (id) => {
+        if (confirm("Apagar partida da agenda?")) { await sb.from("gesj_matches").delete().eq("id", id); refreshDashboard(); }
+      };
+      window.pushMatchToBar = async (id) => {
+        const m = (window._gesjMatches || []).find((x) => x.id === id);
+        if (!m) return;
+        await sb.from("gesj_matches").update({ is_featured: false }).neq("id", id);
+        await sb.from("gesj_matches").update({ is_featured: true }).eq("id", id);
+        await saveLivePatch({
+          match_enabled: true,
+          match_competition: m.competition,
+          match_date: m.match_date,
+          match_venue: m.venue,
+          match_home_away: m.home_away,
+          match_status: m.status,
+          match_minute: m.minute || "",
+          match_opponent_name: m.opponent_name,
+          match_opponent_logo: m.opponent_logo || "",
+          match_gesj_score: m.gesj_score ?? 0,
+          match_opp_score: m.opp_score ?? 0,
+          match_events: m.events || []
+        });
+        refreshDashboard();
+      };
+
+      schedForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = {
+          is_featured: schFeatured.checked,
+          competition: schComp.value.trim(),
+          match_date: schDate.value.trim(),
+          venue: schVenue.value.trim() || "Estádio 19 de Março",
+          home_away: schHomeAway.value,
+          status: schStatus.value,
+          sort_order: Number(schOrder.value) || 1,
+          opponent_name: schOppName.value.trim(),
+          opponent_logo: schOppLogo.value.trim(),
+          gesj_score: Number(schGesjScore.value) || 0,
+          opp_score: Number(schOppScore.value) || 0
+        };
+        const res = schId.value
+          ? await sb.from("gesj_matches").update(payload).eq("id", Number(schId.value))
+          : await sb.from("gesj_matches").insert(payload);
+        if (res.error) { toast("Erro ao salvar partida (rode o SQL v5): " + res.error.message, true); return; }
+        schedForm.reset(); schId.value = ""; schOppPreview.src = "./assets/img/escudo-gesj.png";
+        toast("Partida salva na agenda!");
+        refreshDashboard();
+      });
+      btnCancelSched.addEventListener("click", () => { schedForm.reset(); schId.value = ""; schOppPreview.src = "./assets/img/escudo-gesj.png"; });
 
       // Forms
       matchForm.addEventListener("submit", async (e) => {
@@ -1612,24 +1751,7 @@
         e.preventDefault();
         const { error } = await sb.auth.signInWithPassword({ email: loginEmail.value, password: loginPass.value });
         if (error) { loginMsg.textContent = "Erro: " + error.message; return; }
-        if (!isLocalDemo) checkAuth();
-      else {
-        newsDate.valueAsDate = new Date();
-        window._liveCfg = {
-          match_competition: "Brasileirão Série B • Rodada 01",
-          match_date: "Sábado • 16:00",
-          match_venue: "Estádio 19 de Março",
-          match_home_away: "CASA",
-          match_status: "live",
-          match_minute: "34' 1ºT",
-          match_opponent_name: "Adversário FC",
-          match_gesj_score: 2,
-          match_opp_score: 1,
-          match_events: [{ type: "goal", team: "gesj", minute: "18", note: "Everton Ribeiro" }]
-        };
-        renderLiveConsole();
-        renderNewsLayers();
-      }
+        checkAuth();
       });
       btnLogout.addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
 

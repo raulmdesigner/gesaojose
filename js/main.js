@@ -38,6 +38,7 @@
     drawer.className = "eagle-drawer";
     drawer.innerHTML = `
       <a href="./">Início</a>
+      <a href="./partidas">Partidas</a>
       <a href="./historia">História</a>
       <a href="./noticias">Notícias</a>
       <a href="./elenco">Elenco</a>
@@ -896,6 +897,192 @@
     if (ucChannel) {
       const param = new URLSearchParams(location.search).get("canal");
       if (param) ucChannel.textContent = param;
+    }
+
+    // Matches Page (/partidas) + Lightweight Supabase Realtime (updates live score & schedule without F5)
+    let matchesCache = [];
+    let currentMatchFilter = "ALL";
+    let currentMatchQuery = "";
+
+    function formatEventsLine(events, oppName) {
+      if (!Array.isArray(events) || !events.length) return "";
+      return events.map((ev) => {
+        const side = ev.team === "opp" ? oppName : "São José";
+        const icon = ev.type === "goal" ? "⚽" : ev.type === "yellow" ? "🟨" : "🟥";
+        return `<span>${ev.minute ? escHtml(ev.minute) + "' " : ""}${icon} <strong>${escHtml(ev.note || side)}</strong> <small>(${escHtml(side)})</small></span>`;
+      }).join("");
+    }
+
+    function renderMatchesPage(settingsCfg) {
+      const featWrap = document.getElementById("featuredMatchWrap");
+      const listsWrap = document.getElementById("matchesListsContainer");
+      if (!featWrap || !listsWrap) return;
+
+      // Pick featured match: 1st priority any LIVE match, else featured/first UPCOMING, else from settings
+      let featured = matchesCache.find((m) => m.status === "live")
+        || matchesCache.find((m) => m.is_featured && m.status !== "finished")
+        || matchesCache.find((m) => m.status === "upcoming")
+        || matchesCache[0];
+
+      // Always keep live score/status synced with gesj_settings if settings is active & live or matches featured
+      if (settingsCfg && settingsCfg.match_opponent_name && (!featured || settingsCfg.match_status === "live" || featured.is_featured)) {
+        featured = {
+          ...(featured || {}),
+          competition: settingsCfg.match_competition || (featured && featured.competition) || "Brasileirão Série B",
+          match_date: settingsCfg.match_date || (featured && featured.match_date) || "",
+          venue: settingsCfg.match_venue || (featured && featured.venue) || "",
+          home_away: settingsCfg.match_home_away || (featured && featured.home_away) || "CASA",
+          status: settingsCfg.match_status || (featured && featured.status) || "upcoming",
+          minute: settingsCfg.match_minute || (featured && featured.minute) || "",
+          opponent_name: settingsCfg.match_opponent_name,
+          opponent_logo: settingsCfg.match_opponent_logo || (featured && featured.opponent_logo) || "",
+          gesj_score: settingsCfg.match_gesj_score ?? (featured ? featured.gesj_score : 0),
+          opp_score: settingsCfg.match_opp_score ?? (featured ? featured.opp_score : 0),
+          events: Array.isArray(settingsCfg.match_events) && settingsCfg.match_events.length ? settingsCfg.match_events : (featured ? featured.events : [])
+        };
+      }
+
+      if (featured) {
+        const isAway = (featured.home_away || "CASA").toUpperCase() === "FORA";
+        const oppName = featured.opponent_name || "Adversário";
+        const oppLogo = featured.opponent_logo || "./assets/img/escudo-gesj.png";
+        const st = featured.status || "upcoming";
+        const stText = st === "live" ? (featured.minute ? `AO VIVO • ${featured.minute}` : "AO VIVO AGORA") : st === "finished" ? "ENCERRADO" : "PRÓXIMO JOGO EM DESTAQUE";
+        const leftTeam = isAway ? `<div class="fm-team"><img src="${escHtml(oppLogo)}" alt="${escHtml(oppName)}" /><strong>${escHtml(oppName)}</strong></div>` : `<div class="fm-team"><img src="./assets/img/escudo-gesj.png" alt="São José" /><strong>São José</strong></div>`;
+        const rightTeam = isAway ? `<div class="fm-team"><img src="./assets/img/escudo-gesj.png" alt="São José" /><strong>São José</strong></div>` : `<div class="fm-team"><img src="${escHtml(oppLogo)}" alt="${escHtml(oppName)}" /><strong>${escHtml(oppName)}</strong></div>`;
+        const lScore = isAway ? (featured.opp_score ?? 0) : (featured.gesj_score ?? 0);
+        const rScore = isAway ? (featured.gesj_score ?? 0) : (featured.opp_score ?? 0);
+        const evHtml = formatEventsLine(featured.events, oppName);
+
+        featWrap.innerHTML = `
+          <div class="featured-match-card reveal visible">
+            <div class="featured-match-top">
+              <div>
+                <span class="micro" style="color:#fff;">${escHtml(featured.competition)}</span>
+                <small style="color:var(--muted);">${escHtml(featured.match_date)} • ${escHtml(featured.venue)} (${escHtml((featured.home_away || "CASA").toUpperCase())})</small>
+              </div>
+              <span class="match-status-pill ${escHtml(st)}">${escHtml(stText)}</span>
+            </div>
+            <div class="featured-match-teams">
+              ${leftTeam}
+              <div style="display:flex; align-items:center; justify-content:center; gap:16px;">
+                ${st !== "upcoming" ? `<span class="fm-score">${escHtml(lScore)}</span>` : ""}
+                <span style="font-family:'Anton',sans-serif; font-size:24px; color:var(--muted);">×</span>
+                ${st !== "upcoming" ? `<span class="fm-score">${escHtml(rScore)}</span>` : ""}
+              </div>
+              ${rightTeam}
+            </div>
+            ${evHtml ? `<div class="fm-events">${evHtml}</div>` : ""}
+          </div>
+        `;
+      } else {
+        featWrap.innerHTML = "";
+      }
+
+      // Filter + Search
+      const q = currentMatchQuery.trim().toLowerCase();
+      const filtered = matchesCache.filter((m) => {
+        if (currentMatchFilter !== "ALL" && m.status !== currentMatchFilter) return false;
+        if (!q) return true;
+        const hay = `${m.opponent_name} ${m.competition} ${m.venue} ${m.match_date}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const liveList = filtered.filter((m) => m.status === "live");
+      const upcomingList = filtered.filter((m) => m.status === "upcoming");
+      const finishedList = filtered.filter((m) => m.status === "finished");
+
+      const renderRowCard = (m, showScoreAndEvents) => {
+        const isAway = (m.home_away || "CASA").toUpperCase() === "FORA";
+        const oppName = m.opponent_name || "Adversário";
+        const oppLogo = m.opponent_logo || "./assets/img/escudo-gesj.png";
+        const gTeam = `<span class="match-row-team"><img src="./assets/img/escudo-gesj.png" alt="São José" /> São José</span>`;
+        const oTeam = `<span class="match-row-team"><img src="${escHtml(oppLogo)}" alt="${escHtml(oppName)}" style="opacity:${m.opponent_logo ? "1" : "0.4"};" /> ${escHtml(oppName)}</span>`;
+        const left = isAway ? oTeam : gTeam;
+        const right = isAway ? gTeam : oTeam;
+        const lScore = isAway ? m.opp_score : m.gesj_score;
+        const rScore = isAway ? m.gesj_score : m.opp_score;
+        const evHtml = showScoreAndEvents ? formatEventsLine(m.events, oppName) : "";
+
+        return `
+          <article class="match-row-card">
+            <div>
+              <div class="micro" style="font-size:10px;">${escHtml(m.competition)} • ${escHtml(m.match_date)} • ${escHtml(m.venue)} (${escHtml((m.home_away || "CASA").toUpperCase())})</div>
+              <div class="match-row-teams">
+                ${left}
+                ${showScoreAndEvents ? `<span class="match-row-score">${escHtml(lScore ?? 0)} × ${escHtml(rScore ?? 0)}</span>` : `<span style="color:var(--muted); font-weight:700;">×</span>`}
+                ${right}
+              </div>
+              ${evHtml ? `<div class="match-row-events">${evHtml}</div>` : ""}
+            </div>
+            <div>
+              <span class="match-status-pill ${escHtml(m.status)}">${m.status === "live" ? "AO VIVO" : m.status === "finished" ? "ENCERRADO" : "PRÓXIMO"}</span>
+            </div>
+          </article>`;
+      };
+
+      let html = "";
+      if (liveList.length) {
+        html += `<h2 style="font-family:'Anton',sans-serif; font-size:32px; margin:16px 0 14px; text-transform:uppercase;">Em Andamento</h2>`;
+        html += `<div class="matches-list" style="margin-bottom:34px;">${liveList.map((m) => renderRowCard(m, true)).join("")}</div>`;
+      }
+      if (upcomingList.length) {
+        html += `<h2 style="font-family:'Anton',sans-serif; font-size:32px; margin:16px 0 14px; text-transform:uppercase;">Próximos Jogos</h2>`;
+        html += `<div class="matches-list" style="margin-bottom:34px;">${upcomingList.map((m) => renderRowCard(m, false)).join("")}</div>`;
+      }
+      if (finishedList.length) {
+        html += `<h2 style="font-family:'Anton',sans-serif; font-size:32px; margin:16px 0 14px; text-transform:uppercase;">Jogos Anteriores</h2>`;
+        html += `<div class="matches-list">${finishedList.map((m) => renderRowCard(m, true)).join("")}</div>`;
+      }
+      if (!html) {
+        html = `<p style="color:var(--muted);">Nenhuma partida encontrada para essa busca.</p>`;
+      }
+      listsWrap.innerHTML = html;
+    }
+
+    const matchesContainer = document.getElementById("matchesListsContainer");
+    if (matchesContainer) {
+      matchesCache = await loadTableOrJSON("gesj_matches", "order=sort_order.asc,id.desc", "./data/matches.json");
+      renderMatchesPage(cfg);
+
+      const searchInput = document.getElementById("matchSearchInput");
+      if (searchInput) {
+        searchInput.addEventListener("input", () => {
+          currentMatchQuery = searchInput.value;
+          renderMatchesPage(cfg);
+        });
+      }
+      document.querySelectorAll("[data-match-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-match-filter]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentMatchFilter = btn.dataset.matchFilter;
+          renderMatchesPage(cfg);
+        });
+      });
+    }
+
+    // Lightweight Supabase Realtime (Home Match Bar & Partidas auto-update without reload)
+    const sbUrl = window.GESJ_SUPABASE_URL;
+    const sbKey = window.GESJ_SUPABASE_ANON_KEY;
+    if (sbUrl && sbKey && window.supabase && (document.getElementById("matchBar") || document.getElementById("matchesListsContainer"))) {
+      try {
+        const sbLive = window.supabase.createClient(sbUrl, sbKey);
+        const ch = sbLive.channel("gesj-live-updates");
+        ch.on("postgres_changes", { event: "*", schema: "public", table: "gesj_settings" }, (payload) => {
+          if (payload.new) {
+            renderMatchBar(payload.new);
+            if (document.getElementById("matchesListsContainer")) renderMatchesPage(payload.new);
+          }
+        });
+        ch.on("postgres_changes", { event: "*", schema: "public", table: "gesj_matches" }, async () => {
+          if (document.getElementById("matchesListsContainer")) {
+            matchesCache = await loadTableOrJSON("gesj_matches", "order=sort_order.asc,id.desc", "./data/matches.json");
+            renderMatchesPage(cfg);
+          }
+        });
+        ch.subscribe();
+      } catch (_) {}
     }
 
     observeReveals();

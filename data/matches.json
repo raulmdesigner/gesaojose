@@ -1,0 +1,59 @@
+[
+  {
+    "id": "m1",
+    "sort_order": 1,
+    "competition": "Brasileirão Série B • Rodada 01",
+    "match_date": "Sábado • 16:00",
+    "venue": "Estádio 19 de Março",
+    "home_away": "CASA",
+    "status": "upcoming",
+    "minute": "",
+    "opponent_name": "Adversário FC",
+    "opponent_logo": "",
+    "match_image": "./assets/img/hero-2026.jpg",
+    "gesj_score": 0,
+    "opp_score": 0,
+    "details": "Estreia oficial do Alvinegro na Série B 2027 diante da sua torcida.",
+    "events": [],
+    "is_featured": true
+  },
+  {
+    "id": "m2",
+    "sort_order": 2,
+    "competition": "Brasileirão Série B • Rodada 02",
+    "match_date": "Quarta • 20:00",
+    "venue": "Arena do Sul",
+    "home_away": "FORA",
+    "status": "upcoming",
+    "minute": "",
+    "opponent_name": "Clube Atlético Sul",
+    "opponent_logo": "",
+    "match_image": "./assets/img/hero-2026.jpg",
+    "gesj_score": 0,
+    "opp_score": 0,
+    "details": "Primeiro compromisso fora de casa na Série B 2027.",
+    "events": [],
+    "is_featured": false
+  },
+  {
+    "id": "m3",
+    "sort_order": 0,
+    "competition": "Brasileirão Série C • Final 2026",
+    "match_date": "22/11/2026 • 16:00",
+    "venue": "Estádio 19 de Março",
+    "home_away": "CASA",
+    "status": "finished",
+    "minute": "",
+    "opponent_name": "Operário Nacional",
+    "opponent_logo": "",
+    "match_image": "./assets/img/hero-2026.jpg",
+    "gesj_score": 2,
+    "opp_score": 0,
+    "details": "Título nacional histórico que garantiu o acesso à Série B 2027.",
+    "events": [
+      { "type": "goal", "team": "gesj", "minute": "27", "note": "Everton Ribeiro" },
+      { "type": "goal", "team": "gesj", "minute": "79", "note": "Rafael Navarro" }
+    ],
+    "is_featured": false
+  }
+]

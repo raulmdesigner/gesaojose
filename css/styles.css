@@ -431,16 +431,70 @@ html.gesj-pre-transition::before {
 .uc-title { font-family: 'Anton', sans-serif; font-size: clamp(42px, 7vw, 82px); line-height: 1.02; text-transform: uppercase; }
 .uc-sub { font-size: 18px; color: var(--muted); max-width: 560px; margin: 14px auto 0; }
 
-/* Museum Lightbox */
+/* Museum & Match Lightbox (scrollable inside viewport, never clips) */
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.92);
-  display: none; align-items: center; justify-content: center; padding: 24px;
+  display: none; align-items: center; justify-content: center; padding: 18px;
+  overflow-y: auto;
 }
 .modal-backdrop.open { display: flex; }
-.modal-box { background: #101014; border: 1px solid rgba(255,255,255,0.25); max-width: 760px; width: 100%; position: relative; }
-.modal-box img { width: 100%; max-height: 440px; object-fit: cover; display: block; }
-.modal-content { padding: 24px 28px; }
-.modal-close { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; background: #060606; border: 1px solid rgba(255,255,255,0.4); color: #fff; font-size: 20px; cursor: pointer; }
+.modal-box {
+  background: #101014; border: 1px solid rgba(255,255,255,0.25);
+  max-width: 720px; width: 100%; max-height: calc(100vh - 36px); overflow-y: auto;
+  position: relative; margin: auto;
+}
+.modal-box img { width: 100%; max-height: 270px; object-fit: cover; display: block; }
+.modal-content { padding: 22px 26px; }
+.modal-close {
+  position: absolute; top: 10px; right: 10px; z-index: 5;
+  width: 38px; height: 38px; background: rgba(6,6,6,0.9); border: 1px solid rgba(255,255,255,0.5);
+  color: #fff; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+
+/* Matches Page (Partidas) */
+.featured-match-card {
+  background: radial-gradient(circle at top right, rgba(255,255,255,0.08), #0c0c10 65%);
+  border: 1px solid rgba(255,255,255,0.24);
+  padding: 28px; margin-bottom: 36px;
+}
+.featured-match-top {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--border);
+}
+.featured-match-teams {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px;
+  padding: 26px 0; text-align: center;
+}
+.fm-team { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.fm-team img { width: 64px; height: 64px; object-fit: contain; }
+.fm-team strong { font-family: 'Anton', sans-serif; font-size: 26px; text-transform: uppercase; letter-spacing: 0.03em; }
+.fm-score { font-family: 'Anton', sans-serif; font-size: 56px; line-height: 1; }
+.fm-events {
+  border-top: 1px solid var(--border); padding-top: 14px;
+  display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: #d4d4d8;
+}
+.match-search-bar {
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 28px;
+}
+.match-search-input {
+  flex: 1; min-width: 240px; padding: 12px 16px; background: #0b0b0e;
+  border: 1px solid rgba(255,255,255,0.22); color: #fff; font-family: inherit; font-size: 14px; outline: none;
+}
+.match-search-input:focus { border-color: #fff; }
+.matches-list { display: flex; flex-direction: column; gap: 14px; }
+.match-row-card {
+  background: var(--card); border: 1px solid var(--border); padding: 20px 24px;
+  display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center;
+}
+.match-row-teams { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+.match-row-team { display: inline-flex; align-items: center; gap: 8px; font-family: 'Anton', sans-serif; font-size: 20px; text-transform: uppercase; }
+.match-row-team img { width: 28px; height: 28px; object-fit: contain; }
+.match-row-score { font-family: 'Anton', sans-serif; font-size: 26px; padding: 2px 10px; background: #18181d; border: 1px solid var(--border); }
+.match-row-events { margin-top: 10px; font-size: 13px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 680px) {
+  .featured-match-teams { grid-template-columns: 1fr; gap: 12px; }
+  .match-row-card { grid-template-columns: 1fr; }
+}
 
 /* Footer */
 .footer { border-top: 1px solid var(--border); padding: 30px 0; background: #050506; }
